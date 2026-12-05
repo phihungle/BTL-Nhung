@@ -1,0 +1,44 @@
+# Build & compiled binaries (STM32 / C)
+build/
+Debug/
+Release/
+*.o
+*.obj
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.exe
+*.out
+*.a
+*.so
+*.dll
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Heavy AI weights, local reference PDFs & isolated personal AI workspace
+*.pt
+*.onnx
+*.engine
+*.trt
+refs/
+ai_model_workspace/
+
+# Office temporary lock files
+~$*.xlsx
+~$*.xls
+~$*.docx
+~$*.pptx
+
+# IDE & OS metadata
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
