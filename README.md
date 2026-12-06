@@ -9,7 +9,7 @@ Bài tập lớn môn **Hệ Thống Nhúng** — Thiết kế hệ thống phá
 ```text
 BTL_HTNhung/
 ├── 01_KHAO_SAT_SAN_PHAM_PHAT_HIEN_NGA_AI.xlsx   # Khảo sát 3 phân khúc (Đắt–TB–Rẻ) -> Chọn Milesight BX108-A -> So sánh 4 hướng thuật toán
-├── 02_SURVEY_BAI_BAO_VA_GITHUB_TRONG_TAM.xlsx   # Khảo sát cân bằng Nhúng & AI: 6 Tổ hợp thực dùng (3 Nhúng STM32/SIM + 3 AI Jetson)
+├── 02_SURVEY_BAI_BAO_VA_GITHUB_TRONG_TAM.xlsx   # Khảo sát 10 tài liệu + 6 GitHub -> 5 Tổ hợp thực dùng (3 AI Jetson + 2 Nhúng STM32/SIM)
 ├── 03_MASTER_PLAN_KE_HOACH.xlsx                 # Master Plan 7 công đoạn, Khảo sát chọn Kit + Module SIM 4G & 5 Quy tắc C nhúng an toàn
 ├── 04_SPEC_HE_THONG_CANH_BAO_NGA.md             # Đặc tả kỹ thuật hệ thống (Chỉ tiêu FR/NFR rõ ràng, Alert_FSM 3 trạng thái, SPI1 & TC-01..TC-08)
 ├── .gitignore
