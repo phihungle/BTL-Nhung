@@ -2,9 +2,9 @@
 
 > **Tóm tắt:** Thiết bị cảnh báo té ngã lắp trong phòng người cao tuổi hoặc người bệnh, tận dụng 1 camera IP sẵn có truyền qua mạng LAN nội bộ. **NVIDIA Jetson Nano 4GB** xử lý hình ảnh để xác nhận ca ngã nằm bất động; **STM32F103C8T6 Bluepill** đảm nhiệm toàn bộ đồng hồ thời gian thực, kích còi/đèn tại chỗ, nhận nút bấm hủy và điều khiển **Module SIM 4G LTE Cat.1** gửi tin nhắn SMS cứu hộ trực tiếp cho người thân không cần Internet.
 
-## 2. Chỉ tiêu Kỹ thuật Hệ thống
+## 1. Chỉ tiêu Kỹ thuật Hệ thống
 
-### 2.1. Chỉ tiêu Chức năng (`FR-01` .. `FR-05`)
+### 1.1. Chỉ tiêu Chức năng (`FR-01` .. `FR-05`)
 
 5 yêu cầu chức năng ánh xạ 1–1 với 5 bước của đề bài:
 
@@ -16,7 +16,7 @@
 | **`FR-04`** | **4. Hết `30 giây` tự động gửi `SMS #1`** | Khi đủ `30 s` từ mốc `t0` mà chưa có `PERSON_UP` hoặc `PB1`, STM32 chuyển sang `ALARM_SMS`, giữ nguyên còi/LED và điều khiển Module SIM 4G gửi `SMS #1` tới số điện thoại người thân. | Nội dung tin nhắn `<= 160` ký tự không dấu (`1 SMS` chuẩn GSM-7). Nếu mạng lỗi hoặc quá hạn `15 s`, tự thử lại tối đa `2 lần` (tổng tối đa `3 lần phát/tin`). |
 | **`FR-05`** | **5. Nhắc lại mỗi `300 giây` & Dừng khi có `ACK`** | Trong trạng thái `ALARM_SMS`, nếu chưa được xác nhận, STM32 tiếp tục gửi nhắc tại `t0 + 330 s` (`SMS #2`), `t0 + 630 s` (`SMS #3`) và `t0 + 930 s` (`SMS #4`). Sau tin thứ 4 dừng gửi thêm SMS nhưng vẫn giữ còi + LED tại phòng. | Dừng toàn bộ còi, LED và hủy mọi tin nhắn còn lại, quay về `IDLE` ngay khi xảy ra 1 trong 3 sự kiện: nhấn nút `PB1`, điện thoại người thân nhắn trả lời `"ACK"`, hoặc Jetson báo `PERSON_UP`. |
 
-### 2.2. Chỉ tiêu Phi chức năng (`NFR-01` .. `NFR-06`)
+### 1.2. Chỉ tiêu Phi chức năng (`NFR-01` .. `NFR-06`)
 
 Các chỉ tiêu hiệu năng, độ trễ, độ tin cậy và vận hành được khóa thống nhất dung sai giữa khối AI và khối Nhúng:
 
