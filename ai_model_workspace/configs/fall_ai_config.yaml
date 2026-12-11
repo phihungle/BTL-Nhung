@@ -1,0 +1,65 @@
+# Cau hinh tham so khoi AI phat hien te nga (Jetson Nano 4GB + EZVIZ C6N Pro)
+seed: 42
+
+paths:
+  weights_dir: "models/weights"
+  checkpoints_dir: "models/checkpoints"
+  raw_videos_dir: "data/raw_videos"
+  pose_sequences_dir: "data/pose_sequences"
+  splits_dir: "data/splits"
+  reproduce_outputs_dir: "reproduce_baseline/outputs"
+  results_dir: "experiments/results"
+
+camera:
+  camera_model: "EZVIZ C6N Pro 2K 3MP (CS-C6N-R105-1L3WF)"
+  native_resolution: [2304, 1296]   # Chuẩn gốc 2K 3MP tỷ lệ khung hình rộng 16:9 (FOV 82° ngang × 48° dọc, ống kính 4mm)
+  rtsp_substream_template: "rtsp://admin:{VERIFY_CODE}@{CAM_IP}:554/Streaming/Channels/102"   # Khuyến nghị cho AI biên (16:9 mượt, trễ thấp)
+  rtsp_mainstream_template: "rtsp://admin:{VERIFY_CODE}@{CAM_IP}:554/Streaming/Channels/101"  # Luồng chính 2K 2304×1296
+  target_fps: 15.0                  # Điều nhịp suy luận mục tiêu (tương thích Self-Adaptive 12..20 FPS của EZVIZ C6N Pro)
+  frame_width: 640                  # Thu chiều ngang về 640; với preserve_aspect_ratio=true, luồng 2K 16:9 tự về chuẩn 640×360
+  frame_height: 360
+  preserve_aspect_ratio: true       # Giữ nguyên tỷ lệ gốc (không ép 16:9 thành 4:3 gây méo tỷ lệ W/H > 1.15)
+  enable_night_ir_enhancer: true    # Giám sát độ sáng đêm IR 850nm mỗi 15 khung (~1s/lần) để hạ ngưỡng thích ứng
+  enable_ptz_ego_guard: false       # Tắt mặc định cho camera cố định chuẩn 04_SPEC (bật bằng --ptz-guard khi cần)
+  ptz_smart_tracking_must_off: true # BẮT BUỘC tắt 'Theo dõi chuyển động (Auto-Tracking)' trên App EZVIZ để cố định góc & Bed ROI
+  prefer_jetson_gstreamer_nvdec: true  # Tự động dùng GStreamer nvv4l2decoder giải mã cứng H.264/H.265 trên Jetson Nano (GStreamer: YES)
+  ffmpeg_low_delay_opts: "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|max_delay;50000|stimeout;3000000"
+
+model:
+  pose_weights: "models/weights/yolov8n-pose-gen3-ft.pt"
+  pose_onnx_weights: "models/weights/yolov8n-pose-gen3-ft.onnx"       # Xuất chuẩn ONNX IR=7, Opset=12 tương thích TensorRT 8.2.1 trên JetPack 4.6.5
+  pose_trt_engine: "models/weights/yolov8n-pose-gen3-ft.engine"       # Engine FP16 biên dịch bằng trtexec ngay trên Jetson Nano
+  tcn_numpy_weights: "models/checkpoints/causal_fall_tcn_gen5.npz"    # Trọng số CausalFallTCN gộp BatchNorm chạy thuần NumPy (0 MB PyTorch)
+  hybrid_json_weights: "models/checkpoints/hybrid_gen3_multidomain.json"
+  tracker_config: "bytetrack.yaml"
+  det_conf_thresh: 0.25
+  kp_conf_min: 0.25
+
+kinematics_fsm:
+  history_max_frames: 90
+  drop_velocity_window_frames: 5
+  v_fall_thresh: 0.85            # Tốc độ hạ thân trên chuẩn hóa theo chiều dài cơ thể (body-heights / s)
+  omega_fall_deg_per_sec: 110.0  # Tốc độ đổ góc trục cột sống đi kèm hạ trọng tâm (deg / s)
+  impact_memory_sec: 2.0         # Cửa sổ ghi nhớ pha rơi trước khi chạm sàn nằm ngang (s)
+  torso_angle_lying_deg: 60.0    # Góc nghiêng trục lưng xác nhận tư thế nằm (deg)
+  aspect_ratio_lying: 1.15       # Tỷ lệ khung bao W / H xác nhận tư thế nằm ngang
+  immobility_eps: 0.030          # Ngưỡng năng lượng dịch chuyển khớp chuẩn hóa xác nhận bất động trên sàn
+  t_lie_sec: 2.1                 # Thời gian nằm bất động liên tục xác nhận FALL_CONFIRMED (chuẩn FR-01 SPEC: 2.0 .. 5.0 s)
+  lying_grace_sec: 0.50          # Dung sai giữ trạng thái nằm khi khuất khớp hông thoáng qua
+  torso_angle_up_deg: 35.0       # Góc trục lưng xác nhận đã đứng thẳng dậy (deg)
+  aspect_ratio_up: 0.85          # Tỷ lệ W / H xác nhận đã đứng dậy
+  t_up_sec: 1.0                  # Thời gian duy trì đứng/đi lại liên tục để phát PERSON_UP (s)
+  track_stale_timeout_sec: 4.0   # Xóa track đã rời phòng (nếu không thuộc tập đang ngã)
+  bed_exclusion_polygons: []     # Mặc định tắt để tránh vùng mù ở phòng mới; dùng --pick-bed-roi hoặc phím 'b' khoanh 4 góc mặt nệm khi lắp cố định
+
+spi_protocol:
+  frame_size: 6
+  mosi_sof: 0xA5
+  mosi_eof: 0x5A
+  miso_sof: 0x5A
+  miso_eof: 0xA5
+  crc8_poly: 0x07
+  crc8_init: 0x00
+  cmd_heartbeat: 0x01
+  cmd_fall_confirmed: 0x10
+  cmd_person_up: 0x11
