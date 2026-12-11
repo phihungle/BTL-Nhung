@@ -22,13 +22,29 @@ __pycache__/
 .venv/
 venv/
 
-# Heavy AI weights, local reference PDFs & isolated personal AI workspace
+# Heavy AI weights, local reference PDFs & heavy AI dataset/video/cache files
 *.pt
 *.onnx
 *.engine
 *.trt
+*.tar.gz
 refs/
-ai_model_workspace/
+
+# AI workspace heavy datasets, pose caches, YOLO weights, virtual env & deploy tarballs
+ai_model_workspace/.venv/
+ai_model_workspace/venv/
+ai_model_workspace/runs/
+ai_model_workspace/dist/
+ai_model_workspace/data/raw_videos/**
+!ai_model_workspace/data/raw_videos/.gitkeep
+ai_model_workspace/data/pose_sequences/**
+!ai_model_workspace/data/pose_sequences/.gitkeep
+ai_model_workspace/data/splits/*.csv
+ai_model_workspace/models/weights/*
+ai_model_workspace/models/checkpoints/pose_ft_runs/
+!ai_model_workspace/models/checkpoints/*.pt
+ai_model_workspace/reproduce_baseline/repos/
+ai_model_workspace/reproduce_baseline/outputs/videos/
 
 # Office temporary lock files
 ~$*.xlsx

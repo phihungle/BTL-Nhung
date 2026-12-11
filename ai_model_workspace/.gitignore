@@ -1,0 +1,35 @@
+# Isolated virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runs/
+
+# Raw videos, large pose arrays & model weights (separated from source code!)
+data/raw_videos/**
+!data/raw_videos/.gitkeep
+data/pose_sequences/**
+!data/pose_sequences/.gitkeep
+models/weights/*.pt
+models/weights/*.onnx
+models/weights/*.engine
+models/weights/*.trt
+
+# Cloned 3rd-party GitHub repos & heavy MP4 renders in Baseline Reproduction
+reproduce_baseline/repos/
+reproduce_baseline/outputs/videos/
+
+# IDE & OS temporary files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+models/checkpoints/pose_ft_runs/
+
+data/splits/*.csv
+
+# Deployment tarballs
+dist/
+*.tar.gz
