@@ -15,15 +15,8 @@ static uint8_t submitted_count;
 void alert_init(void)
 {
     state = STATE_IDLE; count = 0U; submitted_count = 0U; sms_port_init(); ack = false; selftest = false;
-    /* TIM4 PWM, 72 MHz timer clock. */
-    __HAL_RCC_TIM4_CLK_ENABLE();
-    GPIO_InitTypeDef g = {0};
-    g.Pin = GPIO_PIN_6; g.Mode = GPIO_MODE_AF_PP; g.Speed = GPIO_SPEED_FREQ_LOW;
-    HAL_GPIO_Init(GPIOB, &g);
-    TIM4->PSC = 17U; TIM4->ARR = 999U; TIM4->CCR1 = 0U;
-    TIM4->CCMR1 = TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE;
-    TIM4->CCER = TIM_CCER_CC1E; TIM4->EGR = TIM_EGR_UG;
-    TIM4->CR1 = TIM_CR1_CEN;
+    /* Active buzzer: PB6 GPIO output initialized by MX_GPIO_Init. */
+    HAL_GPIO_WritePin(BUZZER_GPIO_Port, BUZZER_Pin, GPIO_PIN_RESET);
 }
 void alert_process(AlertEvent event, uint32_t now)
 {
@@ -79,7 +72,7 @@ void alert_update(uint32_t now)
     else if (selftest) { led = true; buzzer = true; }
     else { /* Outputs off. */ }
     HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, led ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    TIM4->CCR1 = buzzer ? 500U : 0U;
+    HAL_GPIO_WritePin(BUZZER_GPIO_Port, BUZZER_Pin, buzzer ? GPIO_PIN_SET : GPIO_PIN_RESET);
 }
 AlertState alert_get_state(void) { return state; }
 uint8_t alert_get_flags(void)
