@@ -1,0 +1,89 @@
+{
+  "cloned_repositories": {
+    "G02_AwaisShah75": {
+      "url": "https://github.com/AwaisShah75/Real-Time-Person-Elderly-Fall-Detection-System.git",
+      "commit": "e91b31b",
+      "files": [
+        "FALL_DETECTION_SYSTEM_DESIGN.md",
+        "README.md",
+        "SECURITY.md",
+        "core",
+        "fall_detection_all_in_one.py",
+        "main.py",
+        "requirements.txt",
+        "run.bat",
+        "run.py",
+        "test_generator.py",
+        "yolov8n-pose.pt"
+      ]
+    },
+    "G03_Varuni08": {
+      "url": "https://github.com/Varuni08/Fall-Detection-System.git",
+      "commit": "4a7f64b",
+      "files": [
+        "README.md",
+        "benchmark_results.txt",
+        "export_benchmark.py",
+        "fall_detector.py",
+        "requirements.txt"
+      ]
+    }
+  },
+  "g01_ultralytics_reproduction": {
+    "detected_persons_on_sample": 4,
+    "keypoints_tensor_shape": [
+      4,
+      17,
+      3
+    ],
+    "assigned_track_ids": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "saved_annotated_image": "reproduce_baseline\\outputs\\g01_reproduced_17kp_bytetrack.jpg",
+    "pytorch_cpu_fps": 22.43,
+    "cuda_gpu_fps": 91.14,
+    "gpu_device": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "g03_author_published_benchmark": "ONNX Export Benchmark Results\n========================================\nFrames tested : 100\nPyTorch FPS   : 7.6\nONNX FPS      : 2.3\nSpeedup       : 0.30x",
+  "baseline_behavior_by_scenario_on_val": {
+    "true_fall_stay_down": {
+      "count": 10,
+      "gt_label": 1,
+      "g02_triggered": 10,
+      "g03_triggered": 10
+    },
+    "fall_quick_recovery": {
+      "count": 10,
+      "gt_label": 0,
+      "g02_triggered": 1,
+      "g03_triggered": 10
+    },
+    "adl_bending_pickup": {
+      "count": 10,
+      "gt_label": 0,
+      "g02_triggered": 1,
+      "g03_triggered": 10
+    },
+    "adl_slow_lie_sleep": {
+      "count": 10,
+      "gt_label": 0,
+      "g02_triggered": 8,
+      "g03_triggered": 10
+    },
+    "adl_bed_zone_sleep": {
+      "count": 10,
+      "gt_label": 0,
+      "g02_triggered": 10,
+      "g03_triggered": 10
+    },
+    "adl_walking_sitting": {
+      "count": 10,
+      "gt_label": 0,
+      "g02_triggered": 0,
+      "g03_triggered": 0
+    }
+  }
+}
