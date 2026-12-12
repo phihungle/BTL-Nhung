@@ -1,0 +1,143 @@
+{
+  "freeze_version": "v1.0",
+  "frozen_at_local": "2026-12-11 20:32:17",
+  "all_checks_passed": true,
+  "errors": [],
+  "public_benchmark_summary": {
+    "total_videos": 219,
+    "uniform_onnx12_pose_caches": 219,
+    "zero_leakage_verified": true,
+    "invalid_fall_annotations": 0
+  },
+  "urfd": {
+    "total": 70,
+    "resolution": "640x480 (4:3)",
+    "splits": {
+      "train": 27,
+      "val": 14,
+      "test": 29
+    },
+    "onnx12_multitrack_caches": 70,
+    "id_overlap": 0,
+    "sha256_overlap": 0,
+    "duration_sec_min_med_max": [
+      1.83,
+      5.12,
+      13.33
+    ]
+  },
+  "gmdcsa24": {
+    "total": 149,
+    "resolution": "640x360 (16:9 @ 15 FPS)",
+    "counts": {
+      "train_total": 78,
+      "train_fall": 39,
+      "train_adl": 39,
+      "train_dark": 14,
+      "val_total": 40,
+      "val_fall": 18,
+      "val_adl": 22,
+      "val_dark": 13,
+      "test_total": 31,
+      "test_fall": 11,
+      "test_adl": 20,
+      "test_dark": 16,
+      "total_active": 149,
+      "total_dark": 43,
+      "bed_only_falls_excluded": 11
+    },
+    "subject_splits": {
+      "train": [
+        1,
+        2
+      ],
+      "val": [
+        3
+      ],
+      "test": [
+        4
+      ]
+    },
+    "onnx12_multitrack_caches": 149,
+    "id_overlap": 0,
+    "sha256_overlap": 0,
+    "invalid_fall_annotations": 0,
+    "scenario_slices": {
+      "adl_sleeping_bed": 12,
+      "adl_daily_sit_walk": 34,
+      "adl_bend_pickup": 11,
+      "fall_floor": 64,
+      "adl_bend_exercise": 7,
+      "adl_sitting_floor": 11,
+      "adl_pushup": 4,
+      "fall_from_bed_to_floor": 4,
+      "adl_sleeping_floor": 2
+    },
+    "duration_sec_min_med_max": [
+      3.01,
+      7.54,
+      17.55
+    ]
+  },
+  "spec_acceptance_16_9": {
+    "present": true,
+    "suite_type": "system_acceptance_16_9_non_train",
+    "total_clips": 10,
+    "fall_clips": 6,
+    "adl_clips": 4,
+    "expect_person_up_clips": 2,
+    "train_val_hash_overlap": 0,
+    "clips": [
+      {
+        "filename": "fall_01_daylight.mp4",
+        "sha256_16": "13ce203eff53c608",
+        "duration_sec": 7.11
+      },
+      {
+        "filename": "fall_02_lights_off.mp4",
+        "sha256_16": "404adb84476c4bb8",
+        "duration_sec": 6.71
+      },
+      {
+        "filename": "fall_03_side_dark.mp4",
+        "sha256_16": "fa6ae6c90529f81c",
+        "duration_sec": 6.3
+      },
+      {
+        "filename": "up_01_fall_then_standup_day.mp4",
+        "sha256_16": "2ea87b0340638683",
+        "duration_sec": 10.73
+      },
+      {
+        "filename": "up_02_fall_then_standup_dark.mp4",
+        "sha256_16": "ffd1eb03b4655b93",
+        "duration_sec": 10.33
+      },
+      {
+        "filename": "mp_fall_01_victim_and_caregiver.mp4",
+        "sha256_16": "c064569a62146a47",
+        "duration_sec": 6.67
+      },
+      {
+        "filename": "mp_adl_01_two_people_normal.mp4",
+        "sha256_16": "c96b7d315a72e5a9",
+        "duration_sec": 12.33
+      },
+      {
+        "filename": "adl_01_sit_desk_dark.mp4",
+        "sha256_16": "3e3707c22c407257",
+        "duration_sec": 12.4
+      },
+      {
+        "filename": "adl_02_bend_pickup.mp4",
+        "sha256_16": "383decbfa9625766",
+        "duration_sec": 6.23
+      },
+      {
+        "filename": "adl_03_pushup_dark.mp4",
+        "sha256_16": "2bf20bbeecc911d5",
+        "duration_sec": 6.58
+      }
+    ]
+  }
+}
