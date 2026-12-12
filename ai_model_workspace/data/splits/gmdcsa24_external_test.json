@@ -1,0 +1,290 @@
+[
+  {
+    "seq_id": "gmd_s1_adl_05",
+    "remote_path": "Subject 1/ADL/05.mp4",
+    "label": 0,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 0.0,
+    "description": "Coming to the bed and reading book in the sitting position. Front view of the subject. One leg folded",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_adl_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_adl_06",
+    "remote_path": "Subject 1/ADL/06.mp4",
+    "label": 0,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 0.0,
+    "description": "Sitting on the bed (front view) to reading the book while supporting towards the wall. Side view",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_adl_06.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_adl_07",
+    "remote_path": "Subject 1/ADL/07.mp4",
+    "label": 0,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 0.0,
+    "description": "Reading book while sitting on the chair; Front view;Leg straight",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_adl_07.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_adl_08",
+    "remote_path": "Subject 1/ADL/08.mp4",
+    "label": 0,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 0.0,
+    "description": "Walking in the room",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_adl_08.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_fall_02",
+    "remote_path": "Subject 1/Fall/02.mp4",
+    "label": 1,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 4.1,
+    "description": "Falling from sitting on the chair to the ground. Left side Fall. Full body not visible",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_fall_02.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_fall_05",
+    "remote_path": "Subject 1/Fall/05.mp4",
+    "label": 1,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 3.2,
+    "description": "Walking to falling. Right side fall",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_fall_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_fall_07",
+    "remote_path": "Subject 1/Fall/07.mp4",
+    "label": 1,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 3.9,
+    "description": "Walking to falling. Right side fall",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_fall_07.mp4"
+  },
+  {
+    "seq_id": "gmd_s1_fall_08",
+    "remote_path": "Subject 1/Fall/08.mp4",
+    "label": 1,
+    "lighting": "Day (Light On)",
+    "fall_span_sec": 3.2,
+    "description": "Walking to falling. Left side fall",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s1_fall_08.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_adl_01",
+    "remote_path": "Subject 2/ADL/01.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Talking on the mobile phone while sitting on the bed and walking",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_adl_01.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_adl_02",
+    "remote_path": "Subject 2/ADL/02.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Picking up a water bottle from the ground and drinking while sitting on the bed",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_adl_02.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_adl_04",
+    "remote_path": "Subject 2/ADL/04.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Yoga: Standing forward bend (Uttanasana)",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_adl_04.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_adl_05",
+    "remote_path": "Subject 2/ADL/05.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Throwing a book on the bed; standing up from the ground; walking; and opening the curtain",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_adl_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_fall_01",
+    "remote_path": "Subject 2/Fall/01.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 4.6,
+    "description": "Right side fall on the ground",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_fall_01.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_fall_02",
+    "remote_path": "Subject 2/Fall/02.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 5.3,
+    "description": "Right side fall on the ground after walking",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_fall_02.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_fall_04",
+    "remote_path": "Subject 2/Fall/04.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 6.7,
+    "description": "Seeing outside the window then backward fall",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_fall_04.mp4"
+  },
+  {
+    "seq_id": "gmd_s2_fall_05",
+    "remote_path": "Subject 2/Fall/05.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 3.2,
+    "description": "Left side fall (face hidden by hand)",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s2_fall_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_adl_01",
+    "remote_path": "Subject 3/ADL/01.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Writing something in the notebook while sitting on the bed",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_adl_01.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_adl_02",
+    "remote_path": "Subject 3/ADL/02.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Exercise (Hand up & down)",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_adl_02.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_adl_04",
+    "remote_path": "Subject 3/ADL/04.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Picking a book from the floor and putting it on the bed; sitting on the bed",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_adl_04.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_adl_05",
+    "remote_path": "Subject 3/ADL/05.mp4",
+    "label": 0,
+    "lighting": "Day",
+    "fall_span_sec": 0.0,
+    "description": "Exercising (hand down & up with body bending)",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_adl_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_fall_03",
+    "remote_path": "Subject 3/Fall/03.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 3.5,
+    "description": "Falling backward on the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_fall_03.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_fall_04",
+    "remote_path": "Subject 3/Fall/04.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 3.8,
+    "description": "Walking and then falling backward on the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_fall_04.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_fall_05",
+    "remote_path": "Subject 3/Fall/05.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 6.8,
+    "description": "Falling slowly from standing position to the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_fall_05.mp4"
+  },
+  {
+    "seq_id": "gmd_s3_fall_06",
+    "remote_path": "Subject 3/Fall/06.mp4",
+    "label": 1,
+    "lighting": "Day",
+    "fall_span_sec": 5.0,
+    "description": "Falling (backward) on the floor from the sitting position",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s3_fall_06.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_adl_01",
+    "remote_path": "Subject 4/ADL/01.mp4",
+    "label": 0,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 0.0,
+    "description": "Wiping the face with a handkerchief while sitting on the bed; cleaning the goggles and putting them on",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_adl_01.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_adl_02",
+    "remote_path": "Subject 4/ADL/02.mp4",
+    "label": 0,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 0.0,
+    "description": "Talking on the mobile phone while walking",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_adl_02.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_adl_03",
+    "remote_path": "Subject 4/ADL/03.mp4",
+    "label": 0,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 0.0,
+    "description": "Reading a book while sitting on the bed",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_adl_03.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_adl_04",
+    "remote_path": "Subject 4/ADL/04.mp4",
+    "label": 0,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 0.0,
+    "description": "Using a laptop while sitting on the bed",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_adl_04.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_fall_03",
+    "remote_path": "Subject 4/Fall/03.mp4",
+    "label": 1,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 4.3,
+    "description": "Walking then falling (forward) view 1",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_fall_03.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_fall_06",
+    "remote_path": "Subject 4/Fall/06.mp4",
+    "label": 1,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 4.9,
+    "description": "Falling (LS) on the bed from sitting on the bed then falling (RS) to the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_fall_06.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_fall_07",
+    "remote_path": "Subject 4/Fall/07.mp4",
+    "label": 1,
+    "lighting": "Day (Lights Off)",
+    "fall_span_sec": 3.6,
+    "description": "Walking then falling (LS) on the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_fall_07.mp4"
+  },
+  {
+    "seq_id": "gmd_s4_fall_14",
+    "remote_path": "Subject 4/Fall/14.mp4",
+    "label": 1,
+    "lighting": "Day (Lights On)",
+    "fall_span_sec": 4.2,
+    "description": "Falling (RS) on the bed from sitting on the bed then falling (LS) to the floor",
+    "video_rel": "raw_videos/gmdcsa24_16_9/gmd_s4_fall_14.mp4"
+  }
+]
