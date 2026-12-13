@@ -1,0 +1,258 @@
+{
+  "gen2": {
+    "1_clean_room_cam0": {
+      "avg_pose_det_rate": 0.806,
+      "Gen2_Online_FSM_only": {
+        "TP": 9,
+        "TN": 15,
+        "FP": 2,
+        "FN": 3,
+        "Precision": 0.8182,
+        "Recall": 0.75,
+        "F1": 0.7826,
+        "FAR": 0.1176
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 11,
+        "TN": 16,
+        "FP": 1,
+        "FN": 1,
+        "Precision": 0.9167,
+        "Recall": 0.9167,
+        "F1": 0.9167,
+        "FAR": 0.0588
+      }
+    },
+    "2_night_ir_lowlight": {
+      "avg_pose_det_rate": 0.6134,
+      "Gen2_Online_FSM_only": {
+        "TP": 0,
+        "TN": 17,
+        "FP": 0,
+        "FN": 12,
+        "Precision": 0.0,
+        "Recall": 0.0,
+        "F1": 0.0,
+        "FAR": 0.0
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 10,
+        "TN": 14,
+        "FP": 3,
+        "FN": 2,
+        "Precision": 0.7692,
+        "Recall": 0.8333,
+        "F1": 0.8,
+        "FAR": 0.1765
+      }
+    },
+    "3_fast_motion_blur": {
+      "avg_pose_det_rate": 0.7872,
+      "Gen2_Online_FSM_only": {
+        "TP": 3,
+        "TN": 13,
+        "FP": 4,
+        "FN": 9,
+        "Precision": 0.4286,
+        "Recall": 0.25,
+        "F1": 0.3158,
+        "FAR": 0.2353
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 6,
+        "TN": 12,
+        "FP": 5,
+        "FN": 6,
+        "Precision": 0.5455,
+        "Recall": 0.5,
+        "F1": 0.5217,
+        "FAR": 0.2941
+      }
+    },
+    "4_furniture_occlusion": {
+      "avg_pose_det_rate": 0.6605,
+      "Gen2_Online_FSM_only": {
+        "TP": 5,
+        "TN": 14,
+        "FP": 3,
+        "FN": 7,
+        "Precision": 0.625,
+        "Recall": 0.4167,
+        "F1": 0.5,
+        "FAR": 0.1765
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 6,
+        "TN": 11,
+        "FP": 6,
+        "FN": 6,
+        "Precision": 0.5,
+        "Recall": 0.5,
+        "F1": 0.5,
+        "FAR": 0.3529
+      }
+    },
+    "5_ptz_camera_tilt": {
+      "avg_pose_det_rate": 0.7063,
+      "Gen2_Online_FSM_only": {
+        "TP": 9,
+        "TN": 13,
+        "FP": 4,
+        "FN": 3,
+        "Precision": 0.6923,
+        "Recall": 0.75,
+        "F1": 0.72,
+        "FAR": 0.2353
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 10,
+        "TN": 9,
+        "FP": 8,
+        "FN": 2,
+        "Precision": 0.5556,
+        "Recall": 0.8333,
+        "F1": 0.6667,
+        "FAR": 0.4706
+      }
+    },
+    "6_ceiling_overhead_cam1": {
+      "avg_pose_det_rate": 0.6485,
+      "Gen2_Online_FSM_only": {
+        "TP": 3,
+        "TN": 0,
+        "FP": 0,
+        "FN": 9,
+        "Precision": 1.0,
+        "Recall": 0.25,
+        "F1": 0.4,
+        "FAR": 0.0
+      },
+      "Gen2_Offline_Hybrid": {
+        "TP": 12,
+        "TN": 0,
+        "FP": 0,
+        "FN": 0,
+        "Precision": 1.0,
+        "Recall": 1.0,
+        "F1": 1.0,
+        "FAR": 0.0
+      }
+    }
+  },
+  "gen3": {
+    "1_clean_room_cam0": {
+      "avg_pose_det_rate": 0.9303,
+      "Gen3_Online_Hardened": {
+        "TP": 10,
+        "TN": 16,
+        "FP": 1,
+        "FN": 2,
+        "Precision": 0.9091,
+        "Recall": 0.8333,
+        "F1": 0.8696,
+        "FAR": 0.0588
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 0,
+        "ADL_TN": 17,
+        "Live_ADL_FAR": 0.0,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    },
+    "2_night_ir_lowlight": {
+      "avg_pose_det_rate": 0.7489,
+      "Gen3_Online_Hardened": {
+        "TP": 10,
+        "TN": 13,
+        "FP": 4,
+        "FN": 2,
+        "Precision": 0.7143,
+        "Recall": 0.8333,
+        "F1": 0.7692,
+        "FAR": 0.2353
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 0,
+        "ADL_TN": 17,
+        "Live_ADL_FAR": 0.0,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    },
+    "3_fast_motion_blur": {
+      "avg_pose_det_rate": 0.9111,
+      "Gen3_Online_Hardened": {
+        "TP": 10,
+        "TN": 15,
+        "FP": 2,
+        "FN": 2,
+        "Precision": 0.8333,
+        "Recall": 0.8333,
+        "F1": 0.8333,
+        "FAR": 0.1176
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 1,
+        "ADL_TN": 16,
+        "Live_ADL_FAR": 0.0588,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    },
+    "4_furniture_occlusion": {
+      "avg_pose_det_rate": 0.7054,
+      "Gen3_Online_Hardened": {
+        "TP": 9,
+        "TN": 11,
+        "FP": 6,
+        "FN": 3,
+        "Precision": 0.6,
+        "Recall": 0.75,
+        "F1": 0.6667,
+        "FAR": 0.3529
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 0,
+        "ADL_TN": 17,
+        "Live_ADL_FAR": 0.0,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    },
+    "5_ptz_camera_tilt": {
+      "avg_pose_det_rate": 0.7475,
+      "Gen3_Online_Hardened": {
+        "TP": 9,
+        "TN": 13,
+        "FP": 4,
+        "FN": 3,
+        "Precision": 0.6923,
+        "Recall": 0.75,
+        "F1": 0.72,
+        "FAR": 0.2353
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 1,
+        "ADL_TN": 16,
+        "Live_ADL_FAR": 0.0588,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    },
+    "6_ceiling_overhead_cam1": {
+      "avg_pose_det_rate": 0.644,
+      "Gen3_Online_Hardened": {
+        "TP": 8,
+        "TN": 0,
+        "FP": 0,
+        "FN": 4,
+        "Precision": 1.0,
+        "Recall": 0.6667,
+        "F1": 0.8,
+        "FAR": 0.0
+      },
+      "Strict_Live_ADL_FAR_T_LIE_2_5s": {
+        "ADL_FP": 0,
+        "ADL_TN": 0,
+        "Live_ADL_FAR": 0.0,
+        "note": "URFD fall clips end 0.8..1.7s post-impact (< 2.5s T_LIE); GMDCSA-24 tests full >=3.0s live recall."
+      }
+    }
+  }
+}
