@@ -12,11 +12,12 @@ BTL_HTNhung/
 ├── 02_SURVEY_BAI_BAO_VA_GITHUB_TRONG_TAM.xlsx   # Khảo sát 10 tài liệu + 6 GitHub -> 5 Tổ hợp thực dùng (3 AI Jetson + 2 Nhúng STM32/SIM)
 ├── 03_MASTER_PLAN_KE_HOACH.xlsx                 # Master Plan 7 công đoạn, Khảo sát chọn Kit + Module SIM 4G & 5 Quy tắc C nhúng an toàn
 ├── 04_SPEC_HE_THONG_CANH_BAO_NGA.md             # Đặc tả kỹ thuật hệ thống (Chỉ tiêu FR/NFR rõ ràng, Alert_FSM 3 trạng thái, SPI1 & TC-01..TC-08)
+├── ai_model_workspace/                          # Mã nguồn khối AI phát hiện té ngã trên Jetson Nano (YOLOv8n-Pose ONNX/TRT, FSM + 1D-TCN, SPI1)
 ├── .gitignore
 └── README.md
 ```
 
-*(Lưu ý phân tách không gian làm việc: Kho Git gốc chỉ lưu bộ hồ sơ chuẩn dùng chung cho cả nhóm; thư mục `refs/` và không gian phát triển riêng của từng thành viên như `ai_model_workspace/` được tách độc lập hoàn toàn qua `.gitignore` để tránh xung đột dữ liệu, trọng số và mã nguồn thử nghiệm cá nhân).*
+*(Lưu ý quản lý dung lượng Git: Mã nguồn, file cấu hình, manifest chia dữ liệu, biểu đồ và báo cáo khối AI được lưu trong `ai_model_workspace/`; các file dung lượng lớn như `.venv/`, video `.mp4`, chuỗi pose `.npz`, trọng số `.pt/.onnx/.engine`, `dist/*.tar.gz` và `refs/` được bỏ qua trong `.gitignore`).*
 
 ---
 
