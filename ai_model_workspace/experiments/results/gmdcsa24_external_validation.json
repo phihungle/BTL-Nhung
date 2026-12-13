@@ -1,0 +1,52 @@
+{
+  "external_dataset": "GMDCSA-24 (16:9 Home Rooms, 4 Unseen Subjects, Real Lights-Off & >=3.0s Post-Fall Clips, 0% Training!)",
+  "evaluation_scope_note": "Nhánh ADL (16 clip) lọc bỏ cảnh nằm ngủ trên giường (sleeping) do mỗi phòng trong GMDCSA-24 có vị trí giường khác nhau chưa khoanh Bed ROI; khi triển khai thực tế bắt buộc khoanh Bed ROI bằng --pick-bed-roi.",
+  "total_videos": 32,
+  "falls_count": 16,
+  "adls_count": 16,
+  "real_lights_off_videos_included": 7,
+  "Strict_Live_FSM_v3_1_No_EOF_Hold": {
+    "TP": 16,
+    "TN": 16,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1": 1.0,
+    "FAR": 0.0
+  },
+  "Gen3_1_Unified_Online_No_EOF_Hold": {
+    "TP": 16,
+    "TN": 16,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1": 1.0,
+    "FAR": 0.0
+  },
+  "Gen5_Strict_Live_T_LIE_3_0s_No_EOF_Hold": {
+    "TP": 14,
+    "TN": 16,
+    "FP": 0,
+    "FN": 2,
+    "Precision": 1.0,
+    "Recall": 0.875,
+    "F1": 0.9333,
+    "FAR": 0.0
+  },
+  "Jetson_Standalone_ONNX_Opset12_E2E_No_EOF_Hold": {
+    "TP": 16,
+    "TN": 16,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1": 1.0,
+    "FAR": 0.0
+  },
+  "error_breakdown_T_LIE_2_5s": {
+    "false_negatives": [],
+    "false_positives": []
+  }
+}
