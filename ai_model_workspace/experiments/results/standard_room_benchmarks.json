@@ -1,0 +1,147 @@
+{
+  "evaluation_backend": "Jetson Standalone ONNX Opset-12 (yolov8n-pose-gen3-ft.onnx) + ByteTrack 2-Stage + OnlineUnifiedFallEngine",
+  "gmdcsa24_zero_shot_32_videos": {
+    "TP": 16,
+    "TN": 16,
+    "FP": 0,
+    "FN": 0,
+    "Precision": 1.0,
+    "Recall": 1.0,
+    "F1": 1.0,
+    "FAR": 0.0
+  },
+  "urfd_blind_test_29_no_bed_roi": {
+    "metrics": {
+      "TP": 12,
+      "TN": 16,
+      "FP": 1,
+      "FN": 0,
+      "Accuracy": 0.9655,
+      "Precision": 0.9231,
+      "Recall": 1.0,
+      "F1": 0.96,
+      "FAR": 0.0588
+    },
+    "FP": [
+      "adl-35(real_adl_lying_bed_couch)"
+    ],
+    "FN": []
+  },
+  "urfd_blind_test_29_with_bed_roi": {
+    "metrics": {
+      "TP": 12,
+      "TN": 17,
+      "FP": 0,
+      "FN": 0,
+      "Accuracy": 1.0,
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "FAR": 0.0
+    },
+    "FP": [],
+    "FN": []
+  },
+  "urfd_full_70_no_bed_roi": {
+    "metrics": {
+      "TP": 30,
+      "TN": 39,
+      "FP": 1,
+      "FN": 0,
+      "Accuracy": 0.9857,
+      "Precision": 0.9677,
+      "Recall": 1.0,
+      "F1": 0.9836,
+      "FAR": 0.025
+    },
+    "FP": [
+      "adl-35(real_adl_lying_bed_couch)"
+    ],
+    "FN": [],
+    "slices": {
+      "real_adl_crouch_bend_pickup": {
+        "total": 6,
+        "triggered": 0
+      },
+      "real_adl_lying_bed_couch": {
+        "total": 16,
+        "triggered": 1
+      },
+      "real_adl_sit_walk_daily": {
+        "total": 18,
+        "triggered": 0
+      },
+      "real_fall_from_chair": {
+        "total": 10,
+        "triggered": 10
+      },
+      "real_fall_from_standing": {
+        "total": 20,
+        "triggered": 20
+      }
+    }
+  },
+  "urfd_full_70_with_bed_roi": {
+    "metrics": {
+      "TP": 30,
+      "TN": 40,
+      "FP": 0,
+      "FN": 0,
+      "Accuracy": 1.0,
+      "Precision": 1.0,
+      "Recall": 1.0,
+      "F1": 1.0,
+      "FAR": 0.0
+    },
+    "FP": [],
+    "FN": [],
+    "slices": {
+      "real_adl_crouch_bend_pickup": {
+        "total": 6,
+        "triggered": 0
+      },
+      "real_adl_lying_bed_couch": {
+        "total": 16,
+        "triggered": 0
+      },
+      "real_adl_sit_walk_daily": {
+        "total": 18,
+        "triggered": 0
+      },
+      "real_fall_from_chair": {
+        "total": 10,
+        "triggered": 10
+      },
+      "real_fall_from_standing": {
+        "total": 20,
+        "triggered": 20
+      }
+    }
+  },
+  "urfd_40_adls_strict_live_T_LIE_2_1s": {
+    "no_bed_roi": {
+      "FAR": 0.025,
+      "FP": [
+        "adl-35(real_adl_lying_bed_couch)"
+      ],
+      "slices": {
+        "real_adl_crouch_bend_pickup": {
+          "total": 6,
+          "triggered": 0
+        },
+        "real_adl_lying_bed_couch": {
+          "total": 16,
+          "triggered": 1
+        },
+        "real_adl_sit_walk_daily": {
+          "total": 18,
+          "triggered": 0
+        }
+      }
+    },
+    "with_bed_roi": {
+      "FAR": 0.0,
+      "FP": []
+    }
+  }
+}
