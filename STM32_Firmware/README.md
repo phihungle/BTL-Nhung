@@ -1,144 +1,189 @@
-STM32 Firmware – Hệ thống cảnh báo té ngã
-Phiên bản V5 – cập nhật còi Active theo phần cứng của thành viên D. Thay đổi này cần được đồng bộ vào Full SPEC.
+# STM32 Firmware – Hệ thống cảnh báo té ngã
 
-Firmware thành viên C, sử dụng STM32F103C8T6 (Blue Pill) làm SPI Slave nhận sự kiện từ Jetson Nano, điều khiển LED, còi và nút hủy cảnh báo. Giao thức chung xem Full SPEC.
-1. Cấu trúc thư mục
+## 1. Cấu trúc và chức năng
+
 ```text
 STM32_Firmware/
 ├── README.md
-├── Fall_Detection_STM32/       # Project STM32CubeIDE
-│   ├── Src/                   # Mã nguồn C
-│   ├── Inc/                   # Header
-│   ├── Drivers/               # HAL và CMSIS
-│   ├── Startup/               # Mã khởi động
-│   ├── .project, .cproject     # Cấu hình IDE/build
+├── Fall_Detection_STM32/
+│   ├── Src/              # Mã nguồn C
+│   ├── Inc/              # Header
+│   ├── Drivers/          # STM32 HAL/CMSIS
+│   ├── Startup/          # Khởi động MCU
+│   ├── .project, .cproject, .settings/
 │   ├── Fall_Detection_STM32.ioc
 │   ├── Fall_Detection_STM32 Debug.cfg
 │   └── STM32F103C8TX_FLASH.ld
-├── Firmware/
-│   └── Fall_Detection_STM32.elf # Firmware đã biên dịch
-└── docs/                      # Báo cáo MISRA và kiểm thử
+└── docs/                 # Lịch sử thay đổi và kiểm thử
 ```
-2. Chức năng từng file/module
-File	Chức năng
-`main.c` / `main.h`	Điểm vào chương trình, cấu hình clock 72 MHz, khởi tạo module, vòng lặp chính; header định nghĩa chân LED, nút, còi và Error_Handler.
-`spi.c` / `spi.h`	Khởi tạo SPI1 Slave, Mode 0, 8 bit, MSB first, NSS phần cứng; cấu hình chân và ngắt SPI.
-`spi_slave.c` / `spi_slave.h`	Nhận/trả khung 6 byte qua ngắt SPI1 và EXTI4 (NSS); kiểm tra khung, chống xử lý trùng SEQ, chuyển sự kiện đến FSM, tạo phản hồi, giám sát mất heartbeat và LED lỗi PC13.
-`spi_packet.c` / `spi_packet.h`	Tính CRC-8, kiểm tra SOF/EOF, CMD/ARG, giải mã yêu cầu và đóng gói phản hồi.
-`alert_fsm.c` / `alert_fsm.h`	Máy trạng thái cảnh báo; điều khiển LED, còi Active bằng GPIO PB6 (bật/tắt theo nhịp đôi), xử lý FALL/UP/CANCEL/SELFTEST và lập lịch yêu cầu SMS.
-`app_time.c` / `app_time.h`	TIM2 tick 1 ms, EXTI1 cho nút nhấn, debounce 20 ms, khởi tạo và refresh IWDG khoảng 1 giây (phụ thuộc LSI).
-`sms_port.c` / `sms_port.h`	Giao diện kết nối module SIM của thành viên D. V5 vẫn dùng adapter offline, không gửi SMS thật.
-`gpio.c` / `gpio.h`	Khởi tạo GPIO cơ bản cho LED, còi, nút; một số chân được cấu hình lại trong module ứng dụng.
-`stm32f1xx_it.c` / `stm32f1xx_it.h`	Handler ngắt và ngoại lệ Cortex-M3; chuyển ngắt SPI1/EXTI4 đến module SPI. TIM2/EXTI1 được triển khai trong app_time.c.
-`stm32f1xx_hal_msp.c`	Khởi tạo hỗ trợ phần cứng HAL mức thấp.
-`stm32f1xx_hal_conf.h`	Cấu hình thư viện HAL.
-`system_stm32f1xx.c`	Khởi tạo hệ thống CMSIS và quản lý SystemCoreClock.
-`syscalls.c`, `sysmem.c`	Hỗ trợ runtime C/newlib và cấp phát heap.
-`Startup/startup_stm32f103c8tx.s`	Vector ngắt, Reset_Handler và khởi động trước main.
-`STM32F103C8TX_FLASH.ld`	Linker script bố trí chương trình và dữ liệu trong Flash/RAM.
-`Drivers/`	Thư viện STM32 HAL, CMSIS và giấy phép đi kèm; không phải toàn bộ code do thành viên C tự viết.
-`.project`, `.cproject`, `.settings/`, `.mxproject`	Metadata và cấu hình project/build CubeIDE.
-`.ioc`	Cấu hình CubeMX cũ, chưa đồng bộ đầy đủ với firmware hiện tại. Không Generate Code lại.
-`Debug.cfg`, `Debug.launch` (tên đầy đủ có tiền tố Fall_Detection_STM32)	Cấu hình OpenOCD/ST-LINK và phiên debug IDE.
-`.gitignore`	Loại trừ file build/tạm khỏi Git; ELF bàn giao được thêm riêng.
-`Firmware/Fall_Detection_STM32.elf`	File đã build để nạp trực tiếp vào MCU. Không chạy ELF này như ứng dụng Windows/Linux.
-`docs/MISRA_Report_V4_Project.txt`	Kết quả phân tích tĩnh Cppcheck/MISRA của V4 (không áp dụng như kết quả kiểm tra V5).
-`docs/MISRA_Review_V4.md`	Giải trình các cảnh báo và giới hạn phân tích.
-`docs/Validation_V4.md`	Kết quả và phạm vi kiểm thử V4.
-Luồng xử lý: Jetson (Master) → SPI Slave → kiểm tra packet/CRC → Alert FSM → LED/còi và giao diện SMS. Nút nhấn đi qua app_time → FSM. Trạng thái/flags/ACK được trả về Jetson ở khung SPI kế tiếp.
-3. Đấu nối phần cứng
-SPI và cảnh báo
-STM32	Kết nối
-PA4	CS/NSS từ Master
-PA5	SCK từ Master
-PA6	MISO về Master
-PA7	MOSI từ Master
-GND	GND chung với Master
-PB0	LED active-high qua điện trở hạn dòng
-PB1	Nút nhấn xuống GND, pull-up nội
-PB6	Còi Active qua mạch transistor phù hợp (active-high, đúng điện áp định mức)
-PC13	LED lỗi trên Blue Pill, active-low
-Dùng logic 3.3 V; xác định chân SPI của Jetson theo model và cấu hình của thành viên B. Không nối tín hiệu 5 V trực tiếp, không cấp còi công suất trực tiếp từ GPIO.
-ST-LINK (SWD)
 
-ST-LINK	STM32
-SWDIO	PA13/SWDIO
-SWCLK	PA14/SWCLK
-GND	GND
-3.3V/VTref	Theo loại ST-LINK và phương án cấp nguồn
-Cấp nguồn đúng cho board; tránh nối song song hai nguồn. VTref trên ST-LINK chính hãng có thể chỉ là chân tham chiếu, không phải đầu cấp nguồn. BOOT0 = 0 để chạy Flash. Kết nối ST-LINK với máy tính qua USB.
-4. Tải và nạp firmware bằng terminal (Windows PowerShell)
-4.1. Chuẩn bị
-Cần Git (hoặc tải ZIP từ nhánh stm32), ST-LINK, driver ST-LINK và OpenOCD. Có thể dùng OpenOCD đi kèm STM32CubeIDE 2.3.0; không cần mở IDE, không cần build lại. Nếu không cài IDE, có thể dùng bản OpenOCD tương thích ST-LINK DAP và cấu hình đi kèm; lệnh tìm đường dẫn bên dưới dành cho bản CubeIDE.
-4.2. Tải code
-giải nén rồi mở PowerShell tại thư mục STM32_Firmware. Không cần chạy git clone nữa.
-4.3. Xác định OpenOCD và ELF
-Chạy từ thư mục STM32_Firmware:
+| Module | Chức năng |
+|---|---|
+| main.c | Khởi tạo, vòng lặp chính |
+| spi.c | SPI1 Slave, mode 0, NSS phần cứng |
+| spi_slave.c | Nhận/trả khung, phục hồi SPI, quản lý ACK, chống lặp sự kiện, theo dõi Heartbeat |
+| spi_packet.c | Kiểm tra khung, CRC-8, CMD/ARG, mã hóa phản hồi |
+| alert_fsm.c | Máy trạng thái, LED, còi Active và lịch yêu cầu SMS |
+| app_time.c | TIM2 tick 1 ms, debounce nút 20 ms, watchdog |
+| sms_port.c | Adapter SIM offline, chờ tích hợp driver thật |
+| gpio.c | Khởi tạo GPIO |
+| stm32f1xx_it.c | Điều phối ngắt |
+| Drivers/, Startup/ | HAL/CMSIS, mã khởi động, thành phần hỗ trợ của ST |
+
+Luồng: Jetson → SPI Slave → kiểm tra packet/CRC → Alert FSM → LED/còi và giao diện SMS. Nút PB1 đi qua app_time đến FSM; trạng thái/FLAGS/ACK_SEQ được trả về Jetson.
+
+## 2. Kết nối phần cứng
+
+| Jetson Nano (chân vật lý) | STM32 | Tín hiệu |
+|---|---|---|
+| 19 | PA7 | MOSI |
+| 21 | PA6 | MISO |
+| 23 | PA5 | SCK |
+| 24 | PA4 | CS0/NSS |
+| 25 | GND | GND chung |
+
+Dùng đúng header và cấu hình SPI của Jetson Nano đã thử nghiệm; đối chiếu pinout nếu đổi board.
+
+| STM32 | Thiết bị |
+|---|---|
+| PB0 | LED active-high qua điện trở |
+| PB1 | Nút nhấn xuống GND, pull-up nội |
+| PB6 | Còi Active qua mạch driver phù hợp, active-high |
+| PC13 | LED trạng thái/lỗi trên Blue Pill, active-low |
+
+Logic SPI 3,3 V; không đưa tín hiệu 5 V vào GPIO. Không cấp tải còi công suất trực tiếp từ GPIO. Dùng GND chung và nguồn phù hợp, tránh cấp nguồn ngược hoặc nối song song nguồn.
+
+ST-LINK: SWDIO → PA13, SWCLK → PA14, GND → GND; cấp nguồn/VTref theo loại ST-LINK. BOOT0 = 0 để chạy Flash.
+
+## 3. Build và nạp STM32
+
+R4 là gói source-only, không kèm ELF cũ. Khi cập nhật repository, bỏ các file build đã theo dõi trong Fall_Detection_STM32/Debug/ và file Firmware/Fall_Detection_STM32.elf của bản cũ; không nạp nhầm ELF đó. Giữ file .gitignore hiện có. Nếu nhóm muốn phát hành ELF, chỉ dùng ELF R4 vừa build và kiểm thử, ưu tiên file release riêng.
+
+1. Giải nén project.
+2. STM32CubeIDE → File → Import → Existing Projects into Workspace → chọn thư mục Fall_Detection_STM32.
+3. Chọn cấu hình Debug, Clean và Build.
+4. File đầu ra: `Fall_Detection_STM32/Debug/Fall_Detection_STM32.elf`.
+5. Không Generate Code từ .ioc cũ vì cấu hình CubeMX chưa đồng bộ đầy đủ với mã hiện tại.
+
+### Nạp bằng OpenOCD trên Windows
+
+Đã nạp bằng ST-LINK V2 clone và OpenOCD đi kèm STM32CubeIDE 2.3.0. Không cần CubeProgrammer nếu kết nối bằng OpenOCD hoạt động.
+
+Mở PowerShell tại **thư mục Fall_Detection_STM32**. Đóng phiên debug khác nếu đang chạy. Điều chỉnh đường dẫn IDE theo máy.
+
 ```powershell
 $root = "C:\ST\STM32CubeIDE_2.3.0"
-$ocd = (Get-ChildItem $root -Recurse -Filter openocd.exe | Select-Object -First 1).FullName
-$cfg = (Get-ChildItem $root -Recurse -Filter stm32f1x.cfg | Select-Object -First 1).FullName
-$scripts = Split-Path (Split-Path $cfg)
-$projectCfg = (Resolve-Path ".\Fall_Detection_STM32\Fall_Detection_STM32 Debug.cfg").Path
-$elf = (Resolve-Path ".\Firmware\Fall_Detection_STM32.elf").Path
-Test-Path $ocd
-Test-Path $projectCfg
-Test-Path $elf
+$ocd = Get-ChildItem $root -Recurse -Filter openocd.exe | Select-Object -First 1 -ExpandProperty FullName
+$cfg = Get-ChildItem $root -Recurse -Filter stlink-dap.cfg | Select-Object -First 1
+if (!$ocd -or !$cfg) { throw "OpenOCD or config not found" }
+$scripts = $cfg.Directory.Parent.FullName
+$projectCfg = Join-Path (Get-Location).Path "Fall_Detection_STM32 Debug.cfg"
+$elf = Join-Path (Get-Location).Path "Debug\Fall_Detection_STM32.elf"
+if (!(Test-Path $projectCfg) -or !(Test-Path $elf)) { throw "Missing config or ELF. Build first." }
+$elf = $elf.Replace('\','/')
+& $ocd -s "$scripts" -f "$projectCfg" -c "reset_config none" -c "adapter speed 100" -c "init" -c "halt" -c "program {$elf} verify reset exit"
 ```
-Cả ba kết quả phải là True. Nếu CubeIDE cài nơi khác, sửa `$root` theo máy. Kiểm tra `$scripts` chứa `interface/stlink-dap.cfg` và `target/stm32f1x.cfg`. Nếu file Debug.cfg không có trên GitHub, yêu cầu C bổ sung; không dùng file cấu hình của MCU khác.
-4.4. Nạp và chạy
-```powershell
-& $ocd -s "$scripts" -f "$projectCfg" -c "init" -c "reset halt" -c "mmw 0xE0042004 0x00000300 0x00000000" -c "program {$elf} verify reset exit"
+
+Kết quả mong đợi: Programming Finished, Verified OK, Resetting Target. Nếu không Verified OK, kiểm tra nguồn/SWD/GND và kết nối lại, không coi là đã nạp thành công. Cảnh báo reset chỉ Cortex-M có thể xuất hiện; nếu ngoại vi không khởi động đúng, dừng Master gửi SPI và reset STM32 bằng nút reset hoặc cấp nguồn lại an toàn. 
+
+## 4. Cấu hình Jetson và khắc phục lỗi sau reboot
+
+Môi trường kiểm thử: Jetson Nano Ubuntu 18.04, bộ script của B nằm ở `~/spi_pkg/jetson`. Dùng SPI bus 0, device 0, mode 0, 8 bit, MSB first, tốc độ mục tiêu 1 MHz, Heartbeat 15 Hz.
+
+Trên đúng Jetson Nano đã kiểm thử, sau khi khởi động lại, lần gửi đầu tiên không nhận được khung MISO hợp lệ và báo không ACK sau 2000 ms (14 lần gửi lại). Kiểm tra thanh ghi bằng:
+
+```bash
+sudo busybox devmem 0x6000d008 8
 ```
-Lệnh mmw đặt bit dừng IWDG/WWDG khi core bị halt để tránh watchdog làm gián đoạn quá trình nạp. Đây là trình tự nạp có cấu hình dừng watchdog khi debug; chưa xác nhận lại riêng trình tự này trên V5 hoặc máy Chi.
-Kết quả mong đợi:
+
+Giá trị quan sát được là `0x1F`. Trên chính cấu hình Jetson này, thao tác đã dùng để phục hồi SPI là:
+
+```bash
+sudo busybox devmem 0x6000d008 8 0x00
+```
+
+Sau đó FALL nhận ACK, STM32 chuyển ALERT và còi kêu. Khi kiểm thử lại trên mạch nhóm ngày 18/12, trước khi ghi thanh ghi có 154/154 khung MISO lỗi; sau khi ghi có 0/154 khung lỗi, trạng thái IDLE và Heartbeat hợp lệ. Đây là cách xử lý tạm đã xác nhận trên board đang thử nghiệm, không phải cấu hình lưu vĩnh viễn; cần kiểm tra lại sau reboot. Chỉ dùng lệnh ghi trực tiếp thanh ghi khi đúng phần cứng/cấu hình đã xác nhận và Master đang dừng; không áp dụng mù quáng cho model Jetson khác hoặc giá trị thanh ghi khác. Giải pháp dài hạn: thành viên B xác định cấu hình pinmux/GPIO phù hợp ngay khi khởi động, tránh phụ thuộc lệnh devmem thủ công.
+
+## 5. Giao thức SPI
+
+Full duplex, CS active-low, 6 byte liên tục mỗi khung, Master nhả CS giữa các khung.
+
 ```text
-** Programming Finished **
-** Verify Started **
-** Verified OK **
-** Resetting Target **
+MOSI: A5 CMD   ARG   SEQ     CRC 5A
+MISO: 5A STATE FLAGS ACK_SEQ CRC A5
 ```
-Sau khi Verified OK, tắt/cấp nguồn lại STM32 an toàn để reset cả ngoại vi (không để Master cấp nguồn ngược qua chân tín hiệu). Firmware tự chạy khi cấp nguồn, không cần giữ terminal hay IDE mở.
-Nếu gặp `Verify Failed`, không coi là nạp thành công. Kiểm tra nguồn, dây SWD, GND, đóng phiên debug khác rồi thử lại. Cảnh báo core-only reset có thể xuất hiện với cấu hình hiện tại. Nếu không nhận ST-LINK, kiểm tra driver/cáp. Không cần sửa code chỉ vì lỗi kết nối.
-5. Chạy thử chức năng với Jetson
-STM32 là Slave, không có giao diện nhập lệnh trực tiếp qua PowerShell. Terminal ở mục 4 chỉ dùng để nạp firmware. Để test sự kiện, Master phải gửi SPI thực. Không gửi lệnh `fall` bằng terminal Windows tới STM32. Dùng chương trình SPI Master của B; ESP32 từng được dùng làm Master giả lập nội bộ, không nằm trong gói bàn giao này.
-Giao thức SPI
-Mode 0, full duplex, MSB first, 8 bit, mục tiêu 1 MHz và 15 Hz. Giữ CS thấp suốt 6 byte rồi nhả giữa các khung.
-```text
-Master → STM32: A5 CMD   ARG   SEQ     CRC 5A
-STM32 → Master: 5A STATE FLAGS ACK_SEQ CRC A5
+
+CRC-8: poly 0x07, init 0x00, xorout 0x00, không phản chiếu, tính trên 4 byte đầu. ACK cập nhật sau khi xử lý sự kiện và được đọc ở khung tiếp theo. Master kiểm tra SOF, EOF và CRC trước khi dùng ACK. ACK_SEQ theo R3/R4 là SEQ của sự kiện hợp lệ gần nhất, không phải SEQ của Heartbeat. Master đồng bộ ACK_SEQ ban đầu, tăng SEQ cho sự kiện mới và giữ nguyên SEQ khi gửi lại.
+
+| CMD hex | ARG | Chức năng |
+|---|---|---|
+| 01 | 0–2 | HEARTBEAT |
+| 10 | 1–15 | FALL_CONFIRMED |
+| 11 | 0 | PERSON_UP |
+| 20 | 0 | SELFTEST |
+
+STATE: 0 IDLE; 1 ALERT; 2 SENDING; 3 WAIT_ACK; 4 RECOVERY; 5 EXHAUSTED.
+
+FLAGS: bit 0 SIM_OK; bit 1 SMS_BUSY; bit 2 ACK_RECEIVED (hủy cảnh báo); bit 3 FAULT_HB; bit 4–7 số SMS cảnh báo đã xác nhận gửi.
+
+Sau 1000 ms không nhận khung hợp lệ, firmware nhận biết mất liên lạc. PC13 báo lỗi; khi nhận lại khung hợp lệ, FAULT_HB được đưa vào phản hồi, sau đó xóa khi liên lạc ổn định. PC13 còn nháy khi SIM offline.
+
+## 6. Nội dung sửa R4
+
+So với firmware đã đưa lên GitHub trước đây: chỉ thay đổi file nguồn `Fall_Detection_STM32/Src/spi_slave.c`. Các file mã nguồn còn lại, header, thư viện HAL/CMSIS, project CubeIDE, GPIO, FSM và giao diện SIM không thay đổi.
+
+Các thay đổi tích lũy từ bản GitHub cũ đến R4:
+- PA4 NSS dùng pull-up nội, EXTI4 được đặt mức ưu tiên 0, xóa pending IRQ khi khởi tạo.
+- Khung thiếu/thừa byte bị loại và SPI được rearm; kiểm soát truy cập thanh ghi/các biến nhận khi kết thúc khung và khi ngắt.
+- Dùng thanh ghi SPI DR theo kiểu truy cập CMSIS thay vì ép con trỏ byte.
+- ACK_SEQ chỉ cập nhật theo sự kiện hợp lệ; không bị Heartbeat ghi đè và không xóa lịch sử sự kiện khi mất Heartbeat.
+- Cơ chế dự phòng khoảng trống nhận 3 tick (~3 ms) khi NSS không nhả đúng (chi tiết dưới đây).
+
+Trước R4, sau khi truyền khung cắt còn 3 byte, phản hồi tiếp theo từng bị lệch (nhận đuôi phản hồi trước); phải retry mới nhận được sự kiện. Đọc GPIOA_IDR cũng từng thấy PA4 thấp. Chưa khẳng định nguyên nhân vật lý do driver Jetson hay đường CS.
+
+R4 bổ sung cơ chế nhận biết khoảng trống RX khoảng 3 ms bằng tick TIM2, làm ranh giới khung dự phòng khi NSS chưa nhả. Khung thiếu/thừa byte bị loại, SPI1 được reset/rearm, không cập nhật ACK_SEQ. Khung đủ vẫn phải qua bộ kiểm tra CRC. Không đổi format, CMD/ARG, FSM, pin, cơ chế ACK R3 hoặc adapter SMS; chỉ sửa spi_slave.c trong các file nguồn firmware.
+
+Thiết kế dựa trên burst 6 byte liên tục và khoảng cách khung ~67 ms. Khoảng nghỉ dài giữa các byte có thể bị xem là hết khung. NSS rising vẫn là ranh giới chính; workaround không thay thế việc cấu hình CS đúng. Xem docs/SPI_Recovery_R4.md để đọc phân tích và kết quả test giả lập trước khi chạy board.
+
+## 7. Chạy kiểm thử trên Jetson
+
+```bash
+cd ~/spi_pkg/jetson
+sudo python3 test_spi_stm32.py --help
+sudo python3 test_spi_stm32.py hb 10
+sudo python3 test_spi_stm32.py fall
+sudo python3 test_spi_stm32.py up
+sudo python3 test_spi_stm32.py badcrc
+sudo python3 test_spi_stm32.py trunc
+sudo python3 test_spi_stm32.py up
+sudo python3 test_spi_stm32.py dup
 ```
-CRC-8 polynomial 0x07, init 0x00, xorout 0x00, không phản chiếu, tính trên 4 byte đầu. ACK của khung k xuất hiện ở khung k+1. Master kiểm tra header/footer/CRC trước khi đọc ACK. Sự kiện đầu dùng SEQ=1, tăng SEQ cho sự kiện mới, giữ nguyên khi retry; heartbeat giữ SEQ hiện tại.
-CMD (hex)	ARG	Chức năng
-01	0–2	Heartbeat
-10	1–15	FALL_CONFIRMED
-11	0	PERSON_UP
-20	0	SELFTEST
-Ví dụ khung hex hợp lệ: heartbeat ban đầu `A5 01 01 00 CF 5A`; phản hồi IDLE ban đầu `5A 00 00 00 60 A5`; FALL SEQ=1 `A5 10 01 01 01 5A`. Sau FALL, gửi heartbeat với SEQ=1 `A5 01 02 01 F7 5A`, mong đợi phản hồi `5A 01 00 01 0C A5` khi adapter SIM offline và không lỗi heartbeat.
-STATE	Ý nghĩa
-0	IDLE
-1	ALERT
-2	SENDING
-3	WAIT_ACK
-4	RECOVERY
-5	EXHAUSTED
-FLAGS: bit 0 SIM_OK; bit 1 SMS_BUSY; bit 2 ACK_RECEIVED; bit 3 FAULT_HB; bit 4–7 số SMS báo động đã xác nhận gửi. Khi mất khung hợp lệ từ 1 giây, PC13 báo lỗi; phản hồi sau khung hợp lệ đầu tiên mang FAULT_HB và lịch sử chống trùng được xóa. Reboot Master dưới 1 giây với SEQ trùng chưa được giải quyết.
-Checklist kiểm thử
-Thao tác	Kết quả mong đợi
-Heartbeat liên tục	IDLE, HB_FAULT=0 sau khởi động
-FALL	ALERT, LED nháy 2 Hz, còi Active bật/tắt theo nhịp đôi (không cần PWM 4 kHz)
-PERSON_UP trước 30 s	IDLE, LED/còi tắt
-Nhấn PB1 khi cảnh báo	IDLE, ACK_RECEIVED=1
-Gửi CRC sai	Không xử lý sự kiện, không cập nhật ACK_SEQ
-Gửi lại cùng SEQ	Không xử lý lại sự kiện
-Ngừng heartbeat >1 s	PC13 báo lỗi; FAULT_HB xuất hiện khi nối lại
-SELFTEST lúc IDLE	LED/còi bật khoảng 500 ms
-FALL kéo dài	Yêu cầu SMS tại 30/330/630/930 s, không có SMS thật với adapter offline
-6. Tích hợp SIM
-`sms_port.h` định nghĩa giao diện: init/update, request(number,recovery), cancel, done, submitted, ok, busy, remote_ack. Thay adapter `sms_port.c` bằng driver SIM thật đã thống nhất với D. `update` không được chặn vòng lặp; `submitted` chỉ true khi modem xác nhận gửi, `remote_ack` là sự kiện một lần đã xác thực. Adapter hiện trả done khi request nhưng submitted/ok/busy/remote_ack luôn false. Không được hiểu WAIT_ACK là đã gửi SMS thành công. Mốc lịch là thời điểm yêu cầu, không phải thời điểm SMS đến người nhận.
-7. Build lại nếu cần sửa source
-Trong STM32CubeIDE: File → Import → Existing Projects into Workspace → chọn Fall_Detection_STM32 → Clean/Build. Không Generate Code từ .ioc cũ. Không tích Copy projects into workspace nếu build trực tiếp trong repository local. ELF mới nằm trong Debug/; thay ELF bàn giao sau khi kiểm thử lại. Giữ nguyên cấu hình và giao thức chung khi chưa thống nhất thay đổi với nhóm.
-8. Tình trạng kiểm thử và giới hạn
-V4 đã build và nạp thành công trên máy C, heartbeat và FALL/LED/còi đã xác nhận với ESP32 Master giả lập. Các bài UP, CRC sai, duplicate, nút, pause, selftest và chuyển trạng thái 30 s đã thử trên V3, chưa xác nhận lại đầy đủ trên V4. Timing chính xác, khung thiếu byte, watchdog, các mốc SMS dài, Jetson và SIM thật chưa nghiệm thu. Một số khung RX toàn 0 có thể xuất hiện lúc khởi động; nếu kéo dài phải kiểm tra kết nối.
-V5: build trực tiếp trong repository (0 errors, 0 warnings), nạp thành công (Verified OK) sau khi thử lại. Đã kiểm thử với ESP32 Master giả lập: heartbeat, FALL, PERSON_UP, ACK_SEQ, nút PB1, LED và còi Active kêu nhịp đôi, tắt khi hủy cảnh báo. Chưa kiểm thử lại đầy đủ các bài còn lại.
-Cppcheck/MISRA chỉ có báo cáo V4; V5 chưa chạy thành công do không tìm thấy addon misra.py, tạm hoãn phân tích. Không tuyên bố đạt MISRA hoàn toàn. Xem docs để biết chi tiết. Firmware là bản tích hợp đồ án, không sử dụng làm thiết bị cứu hộ thực tế.
+
+Chỉ dùng một Master tại một thời điểm; đây là các lệnh mô phỏng sự kiện kiểm thử, không chạy đồng thời với ứng dụng AI. Các bài FALL/TRUNC có thể kích hoạt còi. Kết thúc bằng UP để về IDLE.
+
+### Kết quả phần cứng R4
+
+| Kiểm thử | Kết quả ghi nhận |
+|---|---|
+| Nạp OpenOCD | Verified OK |
+| FALL | ACK sau 133 ms, retry = 0, state = 1; còi kêu (người thử xác nhận) |
+| UP | ACK sau 135 ms, retry = 0, state = 0 |
+| TRUNC | Lần đầu SEQ 3 khớp ACK 3; 5 vòng lặp tiếp SEQ 5, 7, 9, 11, 13 đều báo DAT |
+| UP trong 5 vòng lặp | 136, 132, 132, 137, 137 ms; retry = 0 |
+| CRC sai | ACK_SEQ giữ nguyên 14, script báo DAT |
+| Duplicate SELFTEST | Gửi 2 lần SEQ 15, ACK_SEQ = 15; chưa xác nhận độc lập số lần kích hoạt LED/còi |
+| Heartbeat 10 s | frames = 154, miso_bad = 0, fault_hb = False, ACK_SEQ giữ nguyên |
+| Ngừng Heartbeat 3 s | Khi khôi phục: FLAGS 0 → 8 → 0; fault_hb False → True → False; ACK_SEQ giữ nguyên 15 |
+| Button PB1 | FALL SEQ 3, ACK sau 132 ms; sau nhấn nút state = 0, FLAGS = 4, ACK_RECEIVED = True, ACK_SEQ = 3. Heartbeat 20 s: 304 khung, 0 lỗi MISO |
+| Cảnh báo lại sau hủy | FALL SEQ 4: ACK 135 ms, state = 1, ACK_RECEIVED = False; UP SEQ 5: ACK 135 ms, state = 0; cả hai retry = 0 |
+| Duplicate FALL sau hủy | FALL SEQ 6: state = 1; nhấn nút: state = 0, FLAGS = 4, ACK_RECEIVED = True. Gửi lại đúng FALL SEQ 6: 5 phản hồi tiếp theo vẫn state = 0, FLAGS = 4, ACK_SEQ = 6; không tái kích hoạt FSM |
+
+Thời gian ACK là số đo từ script Jetson, không phải độ trễ riêng của SPI. Các kết quả trên chứng minh hoạt động trong kịch bản thử nghiệm, không phải chứng nhận độ tin cậy toàn bộ hệ thống.
+
+### Kiểm thử chống trùng FALL trên board
+
+Sau khi đưa STM32 về IDLE, dùng bộ script của B trên Jetson để gửi FALL với SEQ mới, duy trì Heartbeat rồi nhấn nút hủy trong khoảng 10 giây. Sau đó gửi lại nguyên khung FALL đó (không tăng SEQ). Đọc các phản hồi tiếp theo: yêu cầu state = 0, FLAGS bit 2 = 1 và ACK_SEQ không đổi. Kịch bản này đạt với SEQ 6. Kiểm thử xác nhận không kích hoạt lại FSM khi nhận bản sao của sự kiện cuối cùng; không chứng minh chống mọi gói cũ đến sai thứ tự.
+
+**Lưu ý SELFTEST:** firmware hiện kích LED PB0/còi khoảng 500 ms khi IDLE, không đảo trạng thái LED cố định như mô tả trong lệnh dup của B. Bài chống trùng FALL đã đạt; số lần kích hoạt vật lý trong bài SELFTEST riêng chưa được xác nhận.
+
+
