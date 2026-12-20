@@ -29,88 +29,88 @@
     },
     "M2: G03 Varuni": {
       "TP": 12,
-      "TN": 0,
-      "FP": 17,
+      "TN": 4,
+      "FP": 13,
       "FN": 0,
-      "Accuracy": 0.4138,
-      "Precision": 0.4138,
+      "Accuracy": 0.5517,
+      "Precision": 0.48,
       "Recall": 1.0,
-      "F1": 0.5854,
-      "FAR": 1.0,
+      "F1": 0.6486,
+      "FAR": 0.7647,
       "ROC_AUC": 0.6618,
       "PR_AUC": 0.462,
       "F1_95CI": [
-        0.3889,
-        0.7391
+        0.4239,
+        0.8095
       ]
     },
     "M3: G02 Awais": {
       "TP": 0,
-      "TN": 14,
-      "FP": 3,
+      "TN": 17,
+      "FP": 0,
       "FN": 12,
-      "Accuracy": 0.4828,
+      "Accuracy": 0.5862,
       "Precision": 0.0,
       "Recall": 0.0,
       "F1": 0.0,
-      "FAR": 0.1765,
-      "ROC_AUC": 0.5784,
-      "PR_AUC": 0.4328,
+      "FAR": 0.0,
+      "ROC_AUC": 0.7059,
+      "PR_AUC": 0.6463,
       "F1_95CI": [
         0.0,
         0.0
       ]
     },
     "M4: Ours FSM v5": {
-      "TP": 11,
-      "TN": 16,
-      "FP": 1,
-      "FN": 1,
-      "Accuracy": 0.931,
-      "Precision": 0.9167,
-      "Recall": 0.9167,
-      "F1": 0.9167,
-      "FAR": 0.0588,
-      "ROC_AUC": 0.9951,
-      "PR_AUC": 0.9933,
+      "TP": 8,
+      "TN": 17,
+      "FP": 0,
+      "FN": 4,
+      "Accuracy": 0.8621,
+      "Precision": 1.0,
+      "Recall": 0.6667,
+      "F1": 0.8,
+      "FAR": 0.0,
+      "ROC_AUC": 0.9706,
+      "PR_AUC": 0.9675,
       "F1_95CI": [
-        0.7616,
-        1.0
+        0.5333,
+        0.9524
       ]
     },
     "M5: Ours Hybrid": {
-      "TP": 11,
-      "TN": 15,
-      "FP": 2,
-      "FN": 1,
-      "Accuracy": 0.8966,
-      "Precision": 0.8462,
-      "Recall": 0.9167,
-      "F1": 0.88,
-      "FAR": 0.1176,
-      "ROC_AUC": 0.9608,
-      "PR_AUC": 0.9439,
+      "TP": 10,
+      "TN": 14,
+      "FP": 3,
+      "FN": 2,
+      "Accuracy": 0.8276,
+      "Precision": 0.7692,
+      "Recall": 0.8333,
+      "F1": 0.8,
+      "FAR": 0.1765,
+      "ROC_AUC": 0.9461,
+      "PR_AUC": 0.9329,
       "F1_95CI": [
-        0.6957,
-        1.0
+        0.5714,
+        0.9412
       ]
     }
   },
   "urfd_nested_5fold_cv_hybrid_metrics": {
-    "TP": 29,
-    "TN": 36,
-    "FP": 4,
-    "FN": 1,
-    "Accuracy": 0.9286,
-    "Precision": 0.8788,
-    "Recall": 0.9667,
-    "F1": 0.9206,
-    "FAR": 0.1,
-    "ROC_AUC": 0.9833,
-    "PR_AUC": 0.9786,
+    "TP": 28,
+    "TN": 35,
+    "FP": 5,
+    "FN": 2,
+    "Accuracy": 0.9,
+    "Precision": 0.8485,
+    "Recall": 0.9333,
+    "F1": 0.8889,
+    "FAR": 0.125,
+    "ROC_AUC": 0.9708,
+    "PR_AUC": 0.9658,
     "F1_95CI": [
-      0.8308,
-      0.9825
+      0.7924,
+      0.96
     ]
   },
   "urfd_test_trigger_rate_by_slice": {
@@ -124,29 +124,29 @@
     "M2: G03 Varuni": {
       "real_adl_crouch_bend_pickup": 1.0,
       "real_adl_lying_bed_couch": 1.0,
-      "real_adl_sit_walk_daily": 1.0,
+      "real_adl_sit_walk_daily": 0.4286,
       "real_fall_from_chair": 1.0,
       "real_fall_from_standing": 1.0
     },
     "M3: G02 Awais": {
       "real_adl_crouch_bend_pickup": 0.0,
-      "real_adl_lying_bed_couch": 0.2857,
-      "real_adl_sit_walk_daily": 0.1429,
+      "real_adl_lying_bed_couch": 0.0,
+      "real_adl_sit_walk_daily": 0.0,
       "real_fall_from_chair": 0.0,
       "real_fall_from_standing": 0.0
     },
     "M4: Ours FSM v5": {
       "real_adl_crouch_bend_pickup": 0.0,
-      "real_adl_lying_bed_couch": 0.1429,
+      "real_adl_lying_bed_couch": 0.0,
       "real_adl_sit_walk_daily": 0.0,
-      "real_fall_from_chair": 1.0,
-      "real_fall_from_standing": 0.875
+      "real_fall_from_chair": 0.5,
+      "real_fall_from_standing": 0.75
     },
     "M5: Ours Hybrid": {
       "real_adl_crouch_bend_pickup": 0.0,
-      "real_adl_lying_bed_couch": 0.2857,
+      "real_adl_lying_bed_couch": 0.4286,
       "real_adl_sit_walk_daily": 0.0,
-      "real_fall_from_chair": 1.0,
+      "real_fall_from_chair": 0.75,
       "real_fall_from_standing": 0.875
     }
   }

@@ -67,6 +67,12 @@ def eval_g02_awais_original(npz_file: Path, fps: float = 15.0) -> bool:
     mod = _load_g02_module()
     d = np.load(npz_file)
     bbs, kps = d["bboxes"], d["keypoints"]
+    confs = d["confs"] if "confs" in d else np.ones(len(bbs), dtype=np.float32)
+    if "timestamps" in d and len(d["timestamps"]) >= 2:
+        dts = np.diff(d["timestamps"])
+        dts = dts[dts > 1e-4]
+        if len(dts) > 0:
+            fps = 1.0 / float(np.median(dts))
 
     occ_engine = mod.OcclusionEngine(conf_threshold=0.25)
     kin_ext = mod.KinematicExtractor(fps=fps)
@@ -74,8 +80,15 @@ def eval_g02_awais_original(npz_file: Path, fps: float = 15.0) -> bool:
     tracklet = None
 
     for i in range(len(bbs)):
+        if float(confs[i]) < 0.35:
+            continue
         bb = bbs[i].tolist()
         raw_kp = kps[i].astype(np.float32)
+        bw = bb[2] - bb[0]
+        bh = bb[3] - bb[1]
+        c_joints = int(np.sum((raw_kp[:, 2] > 0.35) & (raw_kp[:, 0] > 0) & (raw_kp[:, 1] > 0)))
+        if c_joints < 4 or bw < 20.0 or bh < 30.0:
+            continue
         if tracklet is None:
             tracklet = mod.Tracklet(1, bb, raw_kp)
         else:
@@ -89,11 +102,17 @@ def eval_g02_awais_original(npz_file: Path, fps: float = 15.0) -> bool:
 
 
 def eval_g03_varuni_original(npz_file: Path) -> bool:
-    """Thực thi ĐÚNG hàm is_fallen(keypoints) nguyên bản trong G03_Varuni08/fall_detector.py (dòng 26–46)."""
+    """Thực thi ĐÚNG hàm is_fallen(keypoints) nguyên bản trong G03_Varuni08/fall_detector.py (dòng 26–46), chỉ chấm frame có phát hiện người."""
     d = np.load(npz_file)
     kps_seq = d["keypoints"]
-    # Trong fall_detector.py gốc, chỉ cần 1 frame thỏa is_fallen() là gọi log_fall() ngay!
-    for keypoints in kps_seq:
+    bbs = d["bboxes"] if "bboxes" in d else None
+    confs = d["confs"] if "confs" in d else np.ones(len(kps_seq), dtype=np.float32)
+    # Trong fall_detector.py gốc, chỉ duyệt các người phát hiện được; chỉ cần 1 frame thỏa is_fallen() là gọi log_fall() ngay!
+    for i, keypoints in enumerate(kps_seq):
+        if float(confs[i]) < 0.25:
+            continue
+        if bbs is not None and (float(bbs[i, 2]) - float(bbs[i, 0])) <= 2.0:
+            continue
         left_shoulder = keypoints[5, :2]
         right_shoulder = keypoints[6, :2]
         left_hip = keypoints[11, :2]
