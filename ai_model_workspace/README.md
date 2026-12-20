@@ -1,6 +1,6 @@
 # Khối AI Phát Hiện Té Ngã Trên Jetson Nano (`ai_model_workspace`)
 
-Thư mục này chứa mã nguồn Python (`3.6.9+`), file cấu hình, manifest chia tập dữ liệu `URFD` & `GMDCSA-24`, biểu đồ kết quả thực nghiệm, báo cáo và bộ 43 bài kiểm thử cho phần AI trong đồ án môn Hệ Thống Nhúng. Các file dung lượng lớn (`.venv/`, video `.mp4`, chuỗi pose `.npz`, trọng số `.pt/.onnx/.engine`, `dist/*.tar.gz`) được bỏ qua trong `.gitignore`.
+Thư mục này chứa mã nguồn Python (`3.6.9+`), file cấu hình, manifest chia 3 tập dữ liệu `URFD`, `GMDCSA-24` & `CAUCAFall` (`319` video), biểu đồ kết quả thực nghiệm, báo cáo và bộ 43 bài kiểm thử cho phần AI trong đồ án môn Hệ Thống Nhúng. Các file dung lượng lớn (`.venv/`, video `.mp4`/`.avi`, chuỗi pose `.npz`, trọng số `.pt/.onnx/.engine`, `dist/*.tar.gz`) được bỏ qua trong `.gitignore`.
 
 ---
 
@@ -17,19 +17,22 @@ ai_model_workspace/
 │   ├── build_jetson_deploy_bundle.py              # Đóng gói runtime và kiểm tra cú pháp Python 3.6.9 -> dist/fall_ai_jetson_nano_r32_7_5.tar.gz
 │   ├── verify_and_freeze_dataset.py               # Kiểm tra 219 video + 219 file pose ONNX-12 + SHA-256 chống rò rỉ Train/Val/Test
 │   ├── build_spec_acceptance_suite.py             # Tạo bộ 10 clip 16:9 kiểm thử FR-01/FR-02/FR-03 (PERSON_UP + 2 người) từ Subject 4
+│   ├── evaluate_caucafall_zeroshot.py             # Tải và chấm chéo Zero-Shot 100 video CAUCAFall (10 người mới, góc áp trần ~50°)
 │   └── record_and_eval_custom_room.py             # Quay nhanh video thử nghiệm từ EZVIZ/Webcam và tự tính Precision/Recall/F1/FAR
 ├── data/
-│   ├── README_DATA.md                             # Mô tả 219 video (70 URFD + 149 GMDCSA-24, 43 clip tối) và 10 clip test 04_SPEC
+│   ├── README_DATA.md                             # Mô tả 319 video (70 URFD + 149 GMDCSA-24 + 100 CAUCAFall) và 10 clip test 04_SPEC
 │   ├── raw_videos/
 │   │   ├── urfd_rgb/                              # 70 video URFD Cam0 (30 ngã + 40 sinh hoạt)
 │   │   ├── gmdcsa24_16_9/                         # 149 video 16:9 (640×360 @ 15 FPS) 4 phòng GMDCSA-24 (43 clip tắt đèn)
+│   │   ├── caucafall/                             # 100 video CAUCAFall (50 ngã 5 hướng + 50 ADL khó, kiểm định Zero-Shot)
 │   │   └── spec_acceptance_16_9/                  # 10 video 16:9 kiểm thử chức năng 04_SPEC (gồm 2 clip PERSON_UP + 2 clip 2 người)
-│   ├── pose_sequences/                            # 219 chuỗi 17 khớp đa người trích xuất bằng ONNX Opset-12
+│   ├── pose_sequences/                            # Chuỗi 17 khớp đa người trích xuất bằng ONNX Opset-12
 │   └── splits/
-│       ├── dataset_freeze_manifest.json           # Bảng kiểm kê SHA-256 cho toàn bộ 219 video và 10 clip 04_SPEC
+│       ├── dataset_freeze_manifest.json           # Bảng kiểm kê SHA-256 cho toàn bộ 219 video URFD/GMDCSA-24 và 10 clip 04_SPEC
 │       ├── urfd_real_splits.json                  # Chia cố định 70 video URFD: 27 Train / 14 Val / 29 Test
 │       ├── gmdcsa24_full_splits.json              # Chia theo Subject/Phòng (S1+S2 Train: 78 | S3 Val: 40 | S4 Test: 31)
-│       └── gmdcsa24_external_test.json            # Tập đối chiếu 32 video GMDCSA-24 (>= 3s, 7 clip tắt đèn)
+│       ├── gmdcsa24_external_test.json            # Tập đối chiếu 32 video GMDCSA-24 (>= 3s, 7 clip tắt đèn)
+│       └── caucafall_zeroshot_splits.json         # Danh sách 100 video CAUCAFall kiểm định chéo Zero-Shot (0 trùng SHA-256)
 ├── models/
 │   ├── weights/
 │   │   ├── yolov8n-pose-gen3-ft.pt                # Trọng số PyTorch YOLOv8n-pose fine-tune ảnh tối IR + blur (dùng trên PC)
