@@ -5,10 +5,10 @@
 - Tương thích 100% Python 3.6.9 (Jetson Nano) -> Python 3.14+.
 - Khung MOSI (Jetson -> STM32): [0xA5, CMD, ARG, SEQ, CRC8, 0x5A]
   + CMD: 0x01 (HEARTBEAT), 0x10 (FALL_CONFIRMED), 0x11 (PERSON_UP)
-- Khung MISO (STM32 -> Jetson): [0x5A, STATE, FLAGS, 0x00, CRC8, 0xA5]
-  + STATE: 0 = IDLE, 1 = WAIT_30S, 2 = ALARM_SMS
+- Khung MISO (STM32 -> Jetson): [0x5A, STATE, FLAGS, ACK_SEQ, CRC8, 0xA5]
+  + STATE: 0 = IDLE, 1 = WAIT_30S (ALERT), 2 = ALARM_SMS (SENDING), 3 = WAIT_ACK, 4 = RECOVERY, 5 = EXHAUSTED
   + FLAGS: b0 (0x01) = SIM_OK, b1 (0x02) = SMS_BUSY, b2 (0x04) = ACK_RECEIVED, b3 (0x08) = FAULT_HB, b4..b7 = n_sms_sent
-  + Byte[3] = 0x00 (cố định, không cần bắt tay số thứ tự phức tạp phía STM32)
+  + Byte[3] = ACK_SEQ (STM32_Firmware phản hồi SEQ sự kiện gần nhất, hoặc 0x00 khi khởi tạo / loopback đơn giản)
 """
 
 from typing import List, Optional
@@ -70,6 +70,10 @@ class SPIEventDispatcher(object):
     @property
     def current_seq(self) -> int:
         return self._seq
+
+    def sync_seq(self, ack_seq: int) -> None:
+        """Đồng bộ bộ đếm SEQ theo ACK_SEQ hiện hành của STM32 khi Jetson khởi động lại (tránh trùng SEQ cũ)."""
+        self._seq = int(ack_seq) & 0xFF
 
     def step(self, decision_cmd: int, decision_arg: int, prev_miso_rx: Optional[List[int]] = None) -> List[int]:
         """Đóng gói khung MOSI 6-byte cho quyết định AI ở khung hiện tại (đồng bộ vòng kín xử lý ở JetsonSPIMaster)."""

@@ -19,6 +19,104 @@ from .spi_packet import (
 )
 
 
+class _LinuxIoctlSpiDev(object):
+    """Fallback giao tiếp trực tiếp /dev/spidevX.Y bằng thư viện chuẩn Python 3.6 (os, fcntl, ctypes, struct) khi Jetson chưa cài gói spidev."""
+
+    def __init__(self) -> None:
+        import struct
+
+        self._fd = None  # type: Optional[int]
+        self._speed = 1000000
+        self._mode = 0
+        self._bits = 8
+        self._xfer_fmt = "=QQIIHBBBBH"
+        self._xfer_size = struct.calcsize(self._xfer_fmt)
+
+    @staticmethod
+    def _iow(ioc_type: str, nr: int, size: int) -> int:
+        return (1 << 30) | (size << 16) | (ord(ioc_type) << 8) | (nr << 0)
+
+    def open(self, bus: int, dev: int) -> None:
+        import fcntl  # type: ignore
+        import os
+        import struct
+
+        self._fd = os.open("/dev/spidev{}.{}".format(int(bus), int(dev)), os.O_RDWR)
+        fcntl.ioctl(self._fd, self._iow("k", 3, 1), struct.pack("=B", 8))
+
+    @property
+    def max_speed_hz(self) -> int:
+        return self._speed
+
+    @max_speed_hz.setter
+    def max_speed_hz(self, hz: int) -> None:
+        import fcntl  # type: ignore
+        import struct
+
+        self._speed = int(hz)
+        if self._fd is not None:
+            fcntl.ioctl(self._fd, self._iow("k", 4, 4), struct.pack("=I", self._speed))
+
+    @property
+    def mode(self) -> int:
+        return self._mode
+
+    @mode.setter
+    def mode(self, val: int) -> None:
+        import fcntl  # type: ignore
+        import struct
+
+        self._mode = int(val) & 0x03
+        if self._fd is not None:
+            fcntl.ioctl(self._fd, self._iow("k", 1, 1), struct.pack("=B", self._mode))
+
+    @property
+    def bits_per_word(self) -> int:
+        return self._bits
+
+    @bits_per_word.setter
+    def bits_per_word(self, bits: int) -> None:
+        import fcntl  # type: ignore
+        import struct
+
+        self._bits = int(bits)
+        if self._fd is not None:
+            fcntl.ioctl(self._fd, self._iow("k", 3, 1), struct.pack("=B", self._bits))
+
+    def xfer2(self, data: List[int]) -> List[int]:
+        import ctypes
+        import fcntl  # type: ignore
+        import struct
+
+        if self._fd is None:
+            raise RuntimeError("SPI device not opened")
+        n = len(data)
+        tx = (ctypes.c_uint8 * n)(*[int(b) & 0xFF for b in data])
+        rx = (ctypes.c_uint8 * n)()
+        msg = struct.pack(
+            self._xfer_fmt,
+            ctypes.addressof(tx),
+            ctypes.addressof(rx),
+            n,
+            self._speed,
+            0,
+            self._bits,
+            0,
+            0,
+            0,
+            0,
+        )
+        fcntl.ioctl(self._fd, self._iow("k", 0, self._xfer_size), msg)
+        return [int(v) for v in rx]
+
+    def close(self) -> None:
+        import os
+
+        if self._fd is not None:
+            os.close(self._fd)
+            self._fd = None
+
+
 class VirtualSTM32SlaveLoopback(object):
     """Mô phỏng chính xác STM32F103 Alert_FSM 3 trạng thái & khung MISO 6-byte (Byte[3]=0x00) chuẩn Mục 4 SPEC."""
 
@@ -106,16 +204,32 @@ class JetsonSPIMaster(object):
         self._desync_idle_streak = 0
         self._desync_active_streak = 0
         self._episode_acked = False
+        self._seq_synced = False
 
         if use_hardware:
-            import spidev  # type: ignore
+            try:
+                import spidev  # type: ignore
 
-            spi = spidev.SpiDev()
+                spi = spidev.SpiDev()
+            except ImportError:
+                spi = _LinuxIoctlSpiDev()
             spi.open(bus, device)
             spi.max_speed_hz = max_speed_hz
             spi.mode = 0b00
             spi.bits_per_word = 8
             self._hw_spi = spi
+            self._sync_initial_seq()
+
+    def _sync_initial_seq(self) -> None:
+        """Đọc khung MISO đầu tiên từ STM32 thật để đồng bộ ACK_SEQ sau khi khởi động lại tiến trình Python."""
+        if self._hw_spi is None or self._seq_synced:
+            return
+        hb = self._dispatcher.step(0x01, 0, None)
+        rx = list(self._hw_spi.xfer2(list(hb)))
+        if verify_miso_frame(rx):
+            self._dispatcher.sync_seq(rx[3])
+            self._prev_miso = rx
+            self._seq_synced = True
 
     @property
     def episode_acked(self) -> bool:
@@ -150,6 +264,10 @@ class JetsonSPIMaster(object):
 
         self._prev_miso = miso
         valid = verify_miso_frame(miso)
+        if valid and (not self._seq_synced):
+            if eff_cmd == 0x01 and miso[3] != 0:
+                self._dispatcher.sync_seq(miso[3])
+            self._seq_synced = True
         stm32_state = miso[1] if valid else -1
         stm32_flags = miso[2] if valid else 0
         ack_received = (stm32_flags & MISO_FLAG_ACK_RECEIVED) != 0
