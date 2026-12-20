@@ -144,6 +144,7 @@ class _TrackMemory(object):
         self.area_upright_ref = 18000.0
         self.upright_samples = 0
         self.human_verified = False
+        self.verified_floor_bbox = None  # type: Optional[Tuple[float, float, float, float]]
         self.last_bbox = (0.0, 0.0, 0.0, 0.0)
         self.last_cx = 0.0
         self.last_cy = 0.0
@@ -753,6 +754,7 @@ class SpatiotemporalFallFSM(object):
             and (spine_dy_ratio >= 0.18)
             and (h_ratio > 0.40)
             and (ar < 1.68)
+            and (upper_drop_ratio < 0.78)
         )
 
         lower_occluded = lower_fallback_xy is None
@@ -821,6 +823,15 @@ class SpatiotemporalFallFSM(object):
             )
         )
 
+        is_perspective_forward_collapse = (
+            recent_impact
+            and mem.impact_peak_vy >= 1.05
+            and (not border_exiting)
+            and (not confident_upright_spine)
+            and upper_drop_ratio >= 0.78
+            and (ar >= 1.25 or angle >= 105.0)
+        )
+
         if veto_upright_sitting:
             is_lying = False
         else:
@@ -829,8 +840,27 @@ class SpatiotemporalFallFSM(object):
                 or (ar >= 1.32 and h_ratio <= 0.78 and (not upright_behind_table))
                 or (angle >= 58.0 and h_ratio <= 0.76 and ar >= 0.90 and (not bottom_clipped or ar >= 1.12))
                 or is_axial_foreshortened_lying
+                or is_perspective_forward_collapse
                 or (lower_occluded and recent_impact and (not border_exiting) and (not upright_behind_table) and upper_drop_ratio >= 0.34 and h_ratio <= 0.68)
             )
+
+        # At the lower image edge, leg keypoints can disappear between two
+        # frames while the torso stays in exactly the same place. Retain the
+        # observed floor pose only while its original box still overlaps.
+        if mem.state != PostureState.LYING_VERIFY:
+            mem.verified_floor_bbox = None
+        if is_lying and bottom_clipped and mem.verified_floor_bbox is None:
+            mem.verified_floor_bbox = tuple(bbox)
+        if (not is_lying and mem.state == PostureState.LYING_VERIFY
+                and mem.verified_floor_bbox is not None and bottom_clipped
+                and not (is_camera_panning or in_bed or border_exiting or veto_upright_sitting)
+                and h_ratio <= 0.65 and upper_drop_ratio >= 0.35 and still_metric <= 0.065):
+            x1, y1, x2, y2 = mem.verified_floor_bbox
+            overlap = (max(0., min(x2, bbox[2]) - max(x1, bbox[0]))
+                       * max(0., min(y2, bbox[3]) - max(y1, bbox[1])))
+            union = ((x2 - x1) * (y2 - y1)
+                     + (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) - overlap)
+            is_lying = overlap >= 0.65 * max(1., union)
 
         if is_lying and (not mem.floor_pinned) and (now - mem.last_impact_sec) >= 0.25:
             mem.impact_cx = cx
@@ -984,8 +1014,17 @@ class SpatiotemporalFallFSM(object):
                         if (tcn_soft_veto_probs is not None and tid_int in tcn_soft_veto_probs)
                         else None
                     )
+                    clear_flat_floor_fall = (
+                        (not mem.syncope_slump_active)
+                        and ar >= 1.75
+                        and angle >= 70.0
+                        and h_ratio <= 0.48
+                        and mem.impact_peak_vy >= 0.72
+                        and mem.upright_samples >= 2
+                    )
                     soft_slump_vetoed = (
                         tcn_p_tid is not None
+                        and (not clear_flat_floor_fall)
                         and (
                             (mem.syncope_slump_active and mem.impact_peak_vy < 0.72 and tcn_p_tid < 0.30)
                             or (mem.impact_peak_vy < self._cfg.v_fall_thresh and tcn_p_tid < 0.18)

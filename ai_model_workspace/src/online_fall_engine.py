@@ -20,6 +20,8 @@ class OnlineUnifiedFallEngine(object):
     def __init__(self, cfg: FallAIConfig, max_cached_tracks: int = 64) -> None:
         self.cfg = cfg
         self.fsm = SpatiotemporalFallFSM(cfg.kinematics, cfg.spi, kp_conf_min=cfg.model.kp_conf_min)
+        self._tcn_still_accum = {}  # type: Dict[int, float]
+        self._tcn_prev_ts = {}  # type: Dict[int, float]
 
         tcn_npz = (
             Path(cfg.model.tcn_numpy_weights)
@@ -36,6 +38,8 @@ class OnlineUnifiedFallEngine(object):
 
     def reset(self) -> None:
         self.fsm.reset()
+        self._tcn_still_accum.clear()
+        self._tcn_prev_ts.clear()
         if self.tcn is not None:
             self.tcn.reset()
 
@@ -86,29 +90,74 @@ class OnlineUnifiedFallEngine(object):
         )
 
         # Bước 3: Tầng đồng xác nhận 1D-TCN khi nạn nhân đã nằm sàn ĐỦ 100% thời gian đồng hồ thực T_LIE
-        # (giúp cứu các ca nạn nhân rên đau cựa nhẹ làm lying_accum_sec hơi thấp hơn mốc đồng hồ thực 1 chút!)
+        # (vừa cứu các ca cựa nhẹ trong LYING_VERIFY, vừa cứu ca ngã lao dọc trục camera mà luật hình học 2D bị phối cảnh che lấp!)
         base_th = self.tcn.threshold if self.tcn is not None else 0.55
+        seen_ids = set()
         for p in tracked_people:
-            pk = decision.persons.get(p.track_id)
+            tid = int(p.track_id)
+            seen_ids.add(tid)
+            pk = decision.persons.get(tid)
             if pk is None or self.tcn is None:
                 continue
-            wall_lying_sec = self.fsm.get_track_wall_lying_sec(p.track_id, now_sec)
-            p_recent = recent_probs.get(p.track_id, 0.0)
+            wall_lying_sec = self.fsm.get_track_wall_lying_sec(tid, now_sec)
+            p_now = track_probs.get(tid, 0.0)
+            p_recent = recent_probs.get(tid, 0.0)
+            prev_t = self._tcn_prev_ts.get(tid, now_sec)
+            dt_t = max(0.0, min(0.5, now_sec - prev_t))
+            self._tcn_prev_ts[tid] = now_sec
+
+            mem = self.fsm._tracks.get(tid)
+            is_plank_or_upright_sit = False
+            if mem is not None:
+                if mem.plank_prop_accum >= 0.90:
+                    is_plank_or_upright_sit = True
+                if mem.sitting_pause_accum >= 0.80 and pk.aspect_ratio < 1.35:
+                    is_plank_or_upright_sit = True
+
+            # Trạng thái sập/nằm bất động theo 1D-TCN (ngoài Bed ROI, không chống tay plank, thân trên đã hạ sâu)
+            tcn_collapsed_still = (
+                (not pk.in_bed_roi)
+                and (not is_camera_panning)
+                and (not is_plank_or_upright_sit)
+                and pk.state != PostureState.FALLEN_CONFIRMED
+                and pk.upper_drop_ratio >= 0.35
+                and pk.motion_energy <= 0.045
+                and (
+                    (p_now >= max(0.62, base_th + 0.12))
+                    or (p_recent >= 0.82 and p_now >= 0.38 and (pk.aspect_ratio >= 1.25 or pk.torso_angle >= 65.0 or pk.upper_drop_ratio >= 0.65))
+                )
+            )
+            if tcn_collapsed_still:
+                self._tcn_still_accum[tid] = self._tcn_still_accum.get(tid, 0.0) + dt_t
+            elif pk.state == PostureState.FALLEN_CONFIRMED or (pk.aspect_ratio < 0.90 and pk.torso_angle < 35.0 and pk.upper_drop_ratio < 0.25):
+                self._tcn_still_accum[tid] = 0.0
+            else:
+                self._tcn_still_accum[tid] = max(0.0, self._tcn_still_accum.get(tid, 0.0) - 0.5 * dt_t)
+
             verify_ok = (
                 pk.state == PostureState.LYING_VERIFY
+                and (not pk.bottom_clipped)
                 and wall_lying_sec >= (req_t_lie - 1e-6)
                 and pk.lying_elapsed_sec >= (0.82 * req_t_lie)
                 and p_recent >= max(0.78, base_th + 0.20)
             )
+            tcn_sustained_ok = self._tcn_still_accum.get(tid, 0.0) >= (req_t_lie - 1e-6)
+
             if (
                 (not pk.in_bed_roi)
-                and (not pk.bottom_clipped)
                 and (not is_camera_panning)
-                and verify_ok
+                and (verify_ok or tcn_sustained_ok)
             ):
-                if self.fsm.confirm_external_fall(p.track_id):
+                if self.fsm.confirm_external_fall(tid):
                     pk.state = PostureState.FALLEN_CONFIRMED
+                    self._tcn_still_accum[tid] = 0.0
                     newly_promoted = True
+
+        # Dọn rác bộ đếm LRU
+        if len(self._tcn_still_accum) > 64:
+            for old_k in [k for k in list(self._tcn_still_accum.keys()) if k not in seen_ids]:
+                self._tcn_still_accum.pop(old_k, None)
+                self._tcn_prev_ts.pop(old_k, None)
 
         if newly_promoted and decision.cmd_byte != self.cfg.spi.cmd_fall_confirmed:
             active_ids = self.fsm.active_fallen_ids
