@@ -1,0 +1,149 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" pages="2">
+  <diagram id="arch-16x9-full" name="1_KienTruc_Chuan_16x9">
+    <mxGraphModel dx="937" dy="615" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#163A66;strokeColor=#0F2942;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=18;align=center;verticalAlign=middle;" value="&lt;b&gt;KIẾN TRÚC HỆ THỐNG CẢNH BÁO NGÃ 1 CAMERA (NVIDIA JETSON NANO 4GB + STM32F103C8T6)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="54" width="1850" x="35" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="zone1_bg" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F0F7FF;strokeColor=#93C5FD;strokeWidth=1.5;dashed=1;dashPattern=6 4;" value="" vertex="1">
+          <mxGeometry height="711" width="390" x="56" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="zone1_hdr" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#1E40AF;strokeColor=none;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;1. KHỐI THU HÌNH &amp;amp; AI BIÊN (MẠNG LAN)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="38" width="383" x="63" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="zone2_bg" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;dashPattern=6 4;" value="" vertex="1">
+          <mxGeometry height="717" width="426" x="634" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="zone2_hdr" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#163A66;strokeColor=none;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;2. KHỐI VI XỬ LÝ &amp;amp; CẢNH BÁO TẠI CHỖ&lt;/b&gt;" vertex="1">
+          <mxGeometry height="38" width="426" x="634" y="98" as="geometry" />
+        </mxCell>
+        <mxCell id="zone3_bg" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.5;dashed=1;dashPattern=6 4;" value="" vertex="1">
+          <mxGeometry height="746" width="368" x="1224" y="87" as="geometry" />
+        </mxCell>
+        <mxCell id="zone3_hdr" parent="1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#15803D;strokeColor=none;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=13;align=center;verticalAlign=middle;" value="&lt;b&gt;3. KHỐI VIỄN THÔNG 4G &amp;amp; CỨU HỘ TỪ XA&lt;/b&gt;" vertex="1">
+          <mxGeometry height="38" width="359" x="1233" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cam" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size: 17px;&quot; color=&quot;#1E3A8A&quot;&gt;&lt;b style=&quot;&quot;&gt;Camera IP Sẵn Có&amp;nbsp;&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="102" width="333" x="81" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="jetson" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2.5;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" value="&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#1E3A8A&quot;&gt;&lt;b style=&quot;&quot;&gt;NVIDIA Jetson Nano 4GB (Khối AI)&lt;/b&gt;&lt;/font&gt;&lt;hr size=&quot;1&quot; color=&quot;#93C5FD&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#0F172A&quot;&gt;• Giải mã NVDEC • Pose 17 khớp (TensorRT FP16)&lt;br&gt;• Multi-ID ByteTrack + Mạng 1D-TCN thuần NumPy&lt;br&gt;• Pha rơi nhanh (v_y) + Nằm bất động T_LIE (2–5 s)&lt;br&gt;• Loại trừ vùng giường ngủ (Smart Bed ROI)&lt;br&gt;→ Phát lệnh: &lt;b style=&quot;&quot;&gt;FALL_CONFIRMED&lt;/b&gt; / &lt;b style=&quot;&quot;&gt;PERSON_UP&lt;/b&gt; / &lt;b style=&quot;&quot;&gt;HB&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="237" width="347" x="74" y="368.38" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_note" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.5;dashed=1;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;font color=&quot;#1E3A8A&quot;&gt;&lt;b style=&quot;&quot;&gt;Bảo Mật Biên &amp;amp; Khôi Phục Mất Điện&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot;&gt;• Xử lý 100% nội bộ LAN, không đẩy ảnh lên Cloud&lt;br&gt;• Có điện lại tự phát lại tin ngã nếu người vẫn nằm&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="122" width="327" x="84" y="657" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_ack" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size: 14px;&quot; color=&quot;#92400E&quot;&gt;&lt;b&gt;Nút Tại Chỗ&amp;nbsp;&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px;&quot; color=&quot;#1E293B&quot;&gt;Chân PB1&lt;br&gt;Tự hủy báo động trong 30 s&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="264" x="708.5" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="stm32" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=2.5;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" value="&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#9A3412&quot;&gt;&lt;b style=&quot;&quot;&gt;STM32F103C8T6 Bluepill (Khối Vi xử lý)&lt;/b&gt;&lt;/font&gt;&lt;hr size=&quot;1&quot; color=&quot;#FDBA74&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#0F172A&quot;&gt;• Core 72 MHz • Firmware C99 chuẩn MISRA-C&lt;br&gt;• &lt;b style=&quot;&quot;&gt;Alert_FSM&lt;/b&gt; (Chờ 30 s tự hủy → SMS #1 → Nhắc 300 s × 3)&lt;br&gt;• &lt;b style=&quot;&quot;&gt;AT_SMS_SubFSM&lt;/b&gt; không chặn (Ring Buffer 256 B, &amp;lt; 10 ms)&lt;br&gt;• Fail-Safe: Mất Jetson &amp;gt; 1 s sáng LED &lt;b style=&quot;&quot;&gt;PC13&lt;/b&gt;, vẫn gửi SMS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="237" width="377" x="652" y="338" as="geometry" />
+        </mxCell>
+        <mxCell id="buzzer" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size:13.5px&quot; color=&quot;#991B1B&quot;&gt;&lt;b&gt;Còi Piezo Cảnh Báo&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px&quot; color=&quot;#1E293B&quot;&gt;Sóng vuông 4 kHz (qua NPN)&lt;br&gt;Bíp kép 150 ms / Chu kỳ 1,1 s&lt;br&gt;Kích hoạt tức thì ≤ 2 ms&lt;/font&gt;" vertex="1">
+          <mxGeometry height="102" width="191" x="642" y="674" as="geometry" />
+        </mxCell>
+        <mxCell id="led" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size:13.5px&quot; color=&quot;#991B1B&quot;&gt;&lt;b&gt;LED Đỏ Cảnh Báo&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11.5px&quot; color=&quot;#1E293B&quot;&gt;Nhấp nháy 2 Hz (250/250 ms)&lt;br&gt;Điện trở hạn dòng 150 Ω&lt;br&gt;(Dòng an toàn ~8,7 mA)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="92" width="173" x="856" y="674" as="geometry" />
+        </mxCell>
+        <mxCell id="pwr_sim" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#DCFCE7;strokeColor=#059669;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;&lt;font color=&quot;#065F46&quot;&gt;&lt;b style=&quot;&quot;&gt;Nguồn Xung Riêng SIM (LM2596S)&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#1E293B&quot;&gt;Dòng đỉnh ≥ 2,0 A • Tụ bù 1000 µF + 100 nF&lt;br&gt;Cách ly đường 3,3 V MCU (VBAT ≥ 3,4 V)&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="125" width="325" x="1244" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="sim4g" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=2.5;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=12;" value="&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#14532D&quot;&gt;&lt;b style=&quot;&quot;&gt;Module SIM 4G LTE Cat.1&lt;/b&gt;&lt;/font&gt;&lt;hr size=&quot;1&quot; color=&quot;#86EFAC&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot; color=&quot;#0F172A&quot;&gt;• Chuẩn AT 3GPP: &lt;b style=&quot;&quot;&gt;A7670C / A7680C / EC200U&lt;/b&gt;&lt;br&gt;• SMS Text Mode GSM-7 (≤ 160 ký tự / 1 tin)&lt;br&gt;• Tự thử lại tối đa 3 lần/tin khi lỗi mạng (15 s)&lt;br&gt;• Đẩy URC &lt;b style=&quot;&quot;&gt;+CMT&lt;/b&gt; (SMS đến) &amp;amp; &lt;b style=&quot;&quot;&gt;+CLIP&lt;/b&gt; (Gọi nhỡ)&lt;br&gt;• Hoạt động 100% độc lập không cần Internet&lt;/font&gt;" vertex="1">
+          <mxGeometry height="224.5" width="311" x="1251" y="344.25" as="geometry" />
+        </mxCell>
+        <mxCell id="phone" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=2;align=center;verticalAlign=middle;" value="&lt;font style=&quot;font-size: 15px;&quot;&gt;&lt;font color=&quot;#0C4A6E&quot;&gt;&lt;b style=&quot;&quot;&gt;Điện thoại Người thân&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#1E293B&quot;&gt;• Nhận SMS #1 (30 s), Nhắc (330/630/930 s) &amp;amp; [AN TOAN]&lt;br&gt;• Nhắn lại &lt;b style=&quot;&quot;&gt;&quot;ACK&quot;&lt;/b&gt; hoặc &lt;b style=&quot;&quot;&gt;Gọi nhỡ&lt;/b&gt; → Dừng báo động&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="102" width="320" x="1249" y="677" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cam_jet" edge="1" parent="1" source="cam" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563EB;strokeWidth=2.4;endArrow=block;endFill=1;" target="jetson" value="&lt;b&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;RTSP / LAN&lt;/font&gt;&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_jet_stm" edge="1" parent="1" source="jetson" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.002;entryY=0.63;entryDx=0;entryDy=0;strokeColor=#1E40AF;strokeWidth=3;startArrow=block;startFill=1;endArrow=block;endFill=1;entryPerimeter=0;" target="stm32" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;&lt;b style=&quot;&quot;&gt;SPI1 1 MHz (Song công)&lt;/b&gt;&lt;br&gt;Khung 6-byte, 15 Hz&lt;br&gt;Jetson là Master&amp;nbsp;&lt;/font&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-38" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_btn_stm" edge="1" parent="1" source="btn_ack" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D97706;strokeWidth=2.4;endArrow=block;endFill=1;" target="stm32" value="&lt;b&gt;Xác nhận dừng báo động&lt;/b&gt;&lt;br&gt;(EXTI1 tại chỗ)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_stm_buz" edge="1" parent="1" source="stm32" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.2278;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#DC2626;strokeWidth=2.4;endArrow=block;endFill=1;" target="buzzer" value="&lt;b&gt;PWM 4 kHz&lt;/b&gt;&lt;br&gt;(TIM4_CH1 - PB6)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_stm_led" edge="1" parent="1" source="stm32" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.7722;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#DC2626;strokeWidth=2.4;endArrow=block;endFill=1;" target="led" value="&lt;b&gt;GPIO Output&lt;/b&gt;&lt;br&gt;(Chân PB0)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_stm_sim" edge="1" parent="1" source="stm32" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#15803D;strokeWidth=3;startArrow=block;startFill=1;endArrow=block;endFill=1;" target="sim4g" value="&lt;b&gt;USART1 9600 8N1 (PA9/PA10)&lt;/b&gt;&lt;br&gt;+ Reset/PWRKEY SIM (PB5)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-32" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pwr_sim" edge="1" parent="1" source="pwr_sim" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#059669;strokeWidth=2.4;endArrow=block;endFill=1;" target="sim4g" value="&lt;b&gt;Nguồn riêng ≥ 2 A&lt;/b&gt;&lt;br&gt;(Chống sụt áp MCU)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sim_phone" edge="1" parent="1" source="sim4g" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=11.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#0284C7;strokeWidth=2.6;dashed=1;dashPattern=6 3;startArrow=block;startFill=1;endArrow=block;endFill=1;" target="phone" value="&lt;b&gt;Sóng di động 4G (2 chiều)&lt;/b&gt;&lt;br&gt;SMS Báo ngã / Nhắc lại / An toàn&lt;br&gt;↔ Nhận SMS &quot;ACK&quot; / Gọi nhỡ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_jet_note" edge="1" parent="1" source="jetson" style="orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#93C5FD;strokeWidth=1.5;dashed=1;endArrow=none;" target="edge_note" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="arch-16x9-concise" name="2_Slide_TinhGon_8Khoi">
+    <mxGraphModel dx="1840" dy="1035" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1840" pageHeight="1035" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="s_cam" value="&lt;b&gt;&lt;font style=&quot;font-size:15.5px&quot;&gt;Camera IP Sẵn Có&lt;/font&gt;&lt;/b&gt;&lt;br&gt;(RTSP H.264, 720p/1080p @ 15 FPS)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2.2;fontColor=#1E3A8A;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="65" y="85" width="360" height="130" />
+        </mxCell>
+        <mxCell id="s_jet" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;Jetson Nano (Môn AI)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Giải mã, Pose 17 khớp, Multi-ID Tracking&lt;br&gt;Pha rơi + Nằm bất động T_LIE&lt;br&gt;→ &lt;b&gt;FALL_CONFIRMED&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=2.5;fontColor=#0F172A;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="55" y="380" width="380" height="215" />
+        </mxCell>
+        <mxCell id="s_btn" value="&lt;b&gt;&lt;font style=&quot;font-size:15.5px&quot;&gt;Nút ACK Tại Chỗ (PB1 - EXTI1)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;+ Remote ACK qua SMS / Call từ ĐT" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2.2;fontColor=#78350F;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="740" y="85" width="370" height="130" />
+        </mxCell>
+        <mxCell id="s_stm" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;STM32F103C8T6 Bluepill (Môn VXL)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;FSM Cảnh báo + Sub-FSM SMS không chặn&lt;br&gt;Tick 1 ms (TIM2), IWDG 1 s" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=2.5;fontColor=#0F172A;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="710" y="380" width="430" height="215" />
+        </mxCell>
+        <mxCell id="s_buz" value="&lt;b&gt;&lt;font style=&quot;font-size:15px&quot;&gt;Còi Piezo&lt;/font&gt;&lt;/b&gt;&lt;br&gt;(Bíp kép 150 ms /&lt;br&gt;Chu kỳ 1,1 s)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2.2;fontColor=#7F1D1D;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="700" y="765" width="210" height="130" />
+        </mxCell>
+        <mxCell id="s_led" value="&lt;b&gt;&lt;font style=&quot;font-size:15px&quot;&gt;LED Đỏ Cảnh Báo&lt;/font&gt;&lt;/b&gt;&lt;br&gt;(Nhấp nháy 2 Hz, 150 Ω)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2.2;fontColor=#7F1D1D;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="940" y="765" width="210" height="130" />
+        </mxCell>
+        <mxCell id="s_sim" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;Module SIM 4G LTE Cat.1&lt;/font&gt;&lt;/b&gt;&lt;br&gt;(Chuẩn AT 3GPP:&lt;br&gt;A7670C / A7680C / EC200U)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2.5;fontColor=#0F172A;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1415" y="380" width="365" height="215" />
+        </mxCell>
+        <mxCell id="s_phone" value="&lt;b&gt;&lt;font style=&quot;font-size:15.5px&quot;&gt;Điện thoại Người thân&lt;/font&gt;&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;shadow=1;align=center;verticalAlign=middle;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=2.2;fontColor=#0C4A6E;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1430" y="765" width="335" height="130" />
+        </mxCell>
+        <mxCell id="se1" value="&lt;b&gt;RTSP / LAN&lt;/b&gt;" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563EB;strokeWidth=2.5;endArrow=block;endFill=1;" parent="1" edge="1" source="s_cam" target="s_jet">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="se2" value="&lt;b&gt;SPI 1 MHz, Khung 6-byte CRC-8&lt;/b&gt;&lt;br&gt;(Jetson = Master, PA4 NSS EXTI4 Sync)" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1E40AF;strokeWidth=3;startArrow=block;startFill=1;endArrow=block;endFill=1;" parent="1" edge="1" source="s_jet" target="s_stm">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0" y="-34" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="se3" value="&lt;b&gt;Xác nhận dừng báo động&lt;/b&gt;" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D97706;strokeWidth=2.5;endArrow=block;endFill=1;" parent="1" edge="1" source="s_btn" target="s_stm">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="se4" value="&lt;b&gt;PWM 4 kHz&lt;/b&gt;&lt;br&gt;(TIM4_CH1 - PB6)" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.2209;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#DC2626;strokeWidth=2.5;endArrow=block;endFill=1;" parent="1" edge="1" source="s_stm" target="s_buz">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="se5" value="&lt;b&gt;GPIO Output&lt;/b&gt;&lt;br&gt;(PB0)" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.7791;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#DC2626;strokeWidth=2.5;endArrow=block;endFill=1;" parent="1" edge="1" source="s_stm" target="s_led">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="se6" value="&lt;b&gt;USART1 8N1 (PA9/PA10)&lt;/b&gt;&lt;br&gt;+ Chân Reset/PWRKEY SIM (PB5)" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#15803D;strokeWidth=3;startArrow=block;startFill=1;endArrow=block;endFill=1;" parent="1" edge="1" source="s_stm" target="s_sim">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0" y="-34" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="se7" value="&lt;b&gt;Gửi SMS Báo ngã / Nhắc lại / Báo an toàn&lt;/b&gt;&lt;br&gt;&amp;amp; Nhận SMS &#39;ACK&#39; phản hồi" style="orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Helvetica;fontSize=12.5;labelBackgroundColor=#FFFFFF;labelBorderColor=#CBD5E1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#0284C7;strokeWidth=2.5;startArrow=block;startFill=1;endArrow=block;endFill=1;" parent="1" edge="1" source="s_sim" target="s_phone">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
