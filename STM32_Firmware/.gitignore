@@ -1,0 +1,5 @@
+/Fall_Detection_STM32/Debug/
+/Fall_Detection_STM32/Release/
+.metadata/
+*.launch.local
+__pycache__/
