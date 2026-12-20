@@ -496,9 +496,26 @@ class SpatiotemporalFallFSM(object):
                         new_fall_confirmed = True
 
             if tid in self._fallen_ids and gap > self._zombie_timeout:
-                self._fallen_ids.discard(tid)
-                self._fallen_zones.pop(tid, None)
-                self._tracks.pop(tid, None)
+                # Chỉ giải phóng ID đã ngã khi mất dấu lâu NẾU trong phòng thực sự có người mới đứng thẳng đủ T_UP
+                # (ví dụ nạn nhân bò ra góc khác rồi đứng dậy); tuyệt đối KHÔNG tự phát PERSON_UP khi phòng tối mất dấu!
+                has_new_upright = False
+                for st_tid in seen_tids:
+                    if st_tid in self._fallen_ids:
+                        continue
+                    st_m = self._tracks.get(st_tid)
+                    if (
+                        st_m is not None
+                        and st_m.human_verified
+                        and st_m.first_seen_sec >= (mem.last_seen_sec - 0.30)
+                        and st_m.up_start_sec is not None
+                        and (now_sec - st_m.up_start_sec) >= (self._cfg.t_up_sec - 1e-6)
+                    ):
+                        has_new_upright = True
+                        break
+                if has_new_upright:
+                    self._fallen_ids.discard(tid)
+                    self._fallen_zones.pop(tid, None)
+                    self._tracks.pop(tid, None)
 
         self._anchors = [a for a in self._anchors if (now_sec - a.last_seen_sec) <= 3.5 and (now_sec - a.impact_sec) <= 6.5]
         for tid in [
@@ -844,9 +861,8 @@ class SpatiotemporalFallFSM(object):
                 or (lower_occluded and recent_impact and (not border_exiting) and (not upright_behind_table) and upper_drop_ratio >= 0.34 and h_ratio <= 0.68)
             )
 
-        # At the lower image edge, leg keypoints can disappear between two
-        # frames while the torso stays in exactly the same place. Retain the
-        # observed floor pose only while its original box still overlaps.
+        # Ở sát mép dưới khung hình, khớp cổ chân có thể ẩn/hiện giữa hai frame trong khi thân trên vẫn nằm yên tại chỗ;
+        # giữ trạng thái nằm đã xác thực chừng nào hộp bao hiện tại còn chồng lấp >= 65% IoU với hộp bao nằm trước đó.
         if mem.state != PostureState.LYING_VERIFY:
             mem.verified_floor_bbox = None
         if is_lying and bottom_clipped and mem.verified_floor_bbox is None:
@@ -880,11 +896,18 @@ class SpatiotemporalFallFSM(object):
         # Kiểm tra giải phẫu chống tay plank / chống đẩy chuẩn hóa theo chiều cao đứng (h_upright_ref):
         # Chỉ kích hoạt khi duy trì chống tay nâng vai >= 1.05s (vượt hẳn pha chống tay phản xạ 0.5..0.8s khi ngã thật!)
         plank_now = (ar >= 1.12) and is_plank_arm_propped(kps, bbox, mem.h_upright_ref, conf_min=0.28)
+        flat_unpropped_floor = (not plank_now) and (ar >= 1.95) and (h_ratio <= 0.48) and (still_metric <= 0.045) and (uy_osc_ratio < 0.10)
         if plank_now:
             mem.plank_prop_accum = min(4.0, mem.plank_prop_accum + dt_step)
+        elif flat_unpropped_floor:
+            mem.plank_prop_accum = max(0.0, mem.plank_prop_accum - 2.60 * dt_step)
         else:
             mem.plank_prop_accum = max(0.0, mem.plank_prop_accum - 0.80 * dt_step)
-        is_plank_propped = (mem.plank_prop_accum >= 1.05) and (mem.impact_peak_vy < 1.15 or mem.upright_samples == 0)
+        is_plank_propped = (
+            (mem.plank_prop_accum >= 1.05)
+            and (not flat_unpropped_floor)
+            and (mem.impact_peak_vy < 1.15 or mem.upright_samples == 0)
+        )
 
         # Chống đẩy thực tế: bắt nhịp đẩy thân trên NGƯỢC LÊN (vy <= -0.20) sau 0.45s đầu hoặc tư thế chống tay plank
         is_upward_pushup_stroke = (
