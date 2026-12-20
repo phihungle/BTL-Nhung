@@ -25,40 +25,43 @@ def _load_json(name: str):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def generate_benchmark_overview(std: dict, rw: dict) -> Path:
+def generate_benchmark_overview(std: dict, rw: dict, cauca: dict) -> Path:
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
 
-    fig, axes = plt.subplots(1, 3, figsize=(18.5, 5.8), dpi=300)
+    fig, axes = plt.subplots(1, 3, figsize=(19.2, 5.8), dpi=300)
 
-    # --- Panel A: F1-Score (%) vs FAR (%) across real-video benchmarks ---
+    # --- Panel A: F1-Score (%) vs FAR (%) across 3 independent real-video datasets (No Bed ROI) ---
     ax = axes[0]
     n_r3 = sum(rw["2_val_unseen_room3_subject3_strict_live"]["no_bed_roi"]["metrics"][k] for k in ("TP", "TN", "FP", "FN"))
     n_r4 = sum(rw["1_blind_unseen_room4_subject4_onnx12_strict_live"]["no_bed_roi"]["metrics"][k] for k in ("TP", "TN", "FP", "FN"))
     n_4r = int(rw["2b_all_4_rooms_gmdcsa24_summary"]["all_4_rooms_combined_no_bed_roi"]["evaluated_clips_total"])
+    c_m = cauca["ours_strict_default_t_lie_2_1s"]["metrics"]
+    p_m = cauca["pooled_3dataset_blind_test_159"]["pooled_metrics"]
+
     labels_a = [
-        "URFD Mù\n(N=29)\nBed ROI",
-        "URFD Đủ\n(N=70)\nBed ROI",
-        "GMDCSA\n32-Clip\n16:9",
-        "Phòng 3\nVal ONNX\n(N={})".format(n_r3),
-        "Phòng 4\nTối Mù\n(N={})".format(n_r4),
-        "4 Phòng\nONNX-12\n(N={})".format(n_4r),
+        "URFD Mù\n(N=29)\nChưa ROI",
+        "GMDCSA\nPhòng 3\n(N={})".format(n_r3),
+        "GMDCSA\nPhòng 4 Tối\n(N={})".format(n_r4),
+        "GMDCSA\n4 Phòng\n(N={})".format(n_4r),
+        "CAUCAFall\nZero-Shot\n(N={})".format(c_m["N"]),
+        "Gộp 3 Tập\nTest Mù\n(N={})".format(p_m["N"]),
     ]
     f1_vals = [
-        100.0 * std["urfd_blind_test_29_with_bed_roi"]["metrics"]["F1"],
-        100.0 * std["urfd_full_70_with_bed_roi"]["metrics"]["F1"],
-        100.0 * std["gmdcsa24_zero_shot_32_videos"]["F1"],
+        100.0 * std["urfd_blind_test_29_no_bed_roi"]["metrics"]["F1"],
         100.0 * rw["2_val_unseen_room3_subject3_strict_live"]["no_bed_roi"]["metrics"]["F1"],
         100.0 * rw["1_blind_unseen_room4_subject4_onnx12_strict_live"]["no_bed_roi"]["metrics"]["F1"],
         100.0 * rw["2b_all_4_rooms_gmdcsa24_summary"]["all_4_rooms_combined_no_bed_roi"]["metrics"]["F1"],
+        100.0 * c_m["F1"],
+        100.0 * p_m["F1"],
     ]
     far_vals = [
-        100.0 * std["urfd_blind_test_29_with_bed_roi"]["metrics"]["FAR"],
-        100.0 * std["urfd_full_70_with_bed_roi"]["metrics"]["FAR"],
-        100.0 * std["gmdcsa24_zero_shot_32_videos"]["FAR"],
+        100.0 * std["urfd_blind_test_29_no_bed_roi"]["metrics"]["FAR"],
         100.0 * rw["2_val_unseen_room3_subject3_strict_live"]["no_bed_roi"]["metrics"]["FAR"],
         100.0 * rw["1_blind_unseen_room4_subject4_onnx12_strict_live"]["no_bed_roi"]["metrics"]["FAR"],
         100.0 * rw["2b_all_4_rooms_gmdcsa24_summary"]["all_4_rooms_combined_no_bed_roi"]["metrics"]["FAR"],
+        100.0 * c_m["FAR"],
+        100.0 * p_m["FAR"],
     ]
     x = np.arange(len(labels_a))
     w = 0.36
@@ -70,11 +73,11 @@ def generate_benchmark_overview(std: dict, rw: dict) -> Path:
         ax.text(bar.get_x() + bar.get_width() / 2, val + 1.4, "{:.1f}%".format(val), ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#991b1b")
     ax.set_ylim(0, 114)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels_a, fontsize=7.6)
+    ax.set_xticklabels(labels_a, fontsize=7.5)
     ax.set_ylabel("Tỷ lệ (%)", fontsize=9.5, fontweight="bold")
-    ax.set_title("(A) Hiệu năng Tổng hợp trên Video Người Thật\n(Strict Live T_LIE=2.1s, 0% EOF-Hold trên GMDCSA-24)", fontsize=9.8, fontweight="bold", pad=8)
+    ax.set_title("(A) Đánh Giá Trên 3 Bộ Dữ Liệu Thực (319 Video)\n(Chưa khoanh Bed ROI, Live ONNX-12, T_LIE=2.1s)", fontsize=9.6, fontweight="bold", pad=8)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(loc="upper right", fontsize=8.2, frameon=True)
+    ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
     # --- Panel B: 81 Home-Room ADLs False-Alarm Slice Breakdown (No Bed ROI) ---
     ax = axes[1]
@@ -116,9 +119,10 @@ def generate_benchmark_overview(std: dict, rw: dict) -> Path:
     # --- Panel C: HUD Probability Calibration (Pure-NumPy CausalFallTCN 37.6 KB) ---
     ax = axes[2]
     cal_sets = [
-        ("URFD Test Mù\n(N=29)", rw["3_urfd_blind_test_29_smart_bed_roi_and_hud_calibration"]["no_bed_roi"]["hud_prob_calibration"]),
-        ("Phòng 3 Mới\n(Val, N={})".format(n_r3), rw["2_val_unseen_room3_subject3_strict_live"]["no_bed_roi"]["hud_prob_calibration"]),
-        ("Phòng 4 Tối Mù\n(ONNX-12, N={})".format(n_r4), rw["1_blind_unseen_room4_subject4_onnx12_strict_live"]["no_bed_roi"]["hud_prob_calibration"]),
+        ("URFD Test\n(N=29)", rw["3_urfd_blind_test_29_smart_bed_roi_and_hud_calibration"]["no_bed_roi"]["hud_prob_calibration"]),
+        ("Phòng 3\nVal (N={})".format(n_r3), rw["2_val_unseen_room3_subject3_strict_live"]["no_bed_roi"]["hud_prob_calibration"]),
+        ("Phòng 4 Tối\n(N={})".format(n_r4), rw["1_blind_unseen_room4_subject4_onnx12_strict_live"]["no_bed_roi"]["hud_prob_calibration"]),
+        ("CAUCAFall\nZero-Shot\n(N=100)", cauca["ours_strict_default_t_lie_2_1s"]["hud_prob_calibration"]),
     ]
     xc = np.arange(len(cal_sets))
     wc = 0.25
@@ -243,9 +247,10 @@ def main() -> int:
     std = _load_json("standard_room_benchmarks.json")
     rw = _load_json("realworld_deployment_readiness.json")
     lat = _load_json("edge_latency_benchmark.json")
+    cauca = _load_json("caucafall_zeroshot_benchmark.json")
     _ = _load_json("tcn_retrain_calibration.json")
 
-    p1 = generate_benchmark_overview(std, rw)
+    p1 = generate_benchmark_overview(std, rw, cauca)
     p2 = generate_latency_chart(lat, rw)
     print("Generated 300 DPI charts:")
     print("  -", p1, "({:.1f} KB)".format(p1.stat().st_size / 1024.0))

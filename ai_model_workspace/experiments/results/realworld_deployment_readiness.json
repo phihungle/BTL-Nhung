@@ -22,21 +22,20 @@
     ],
     "no_bed_roi": {
       "metrics": {
-        "TP": 6,
+        "TP": 7,
         "TN": 20,
         "FP": 0,
-        "FN": 4,
-        "Accuracy": 0.8667,
+        "FN": 3,
+        "Accuracy": 0.9,
         "Precision": 1.0,
-        "Recall": 0.6,
-        "F1": 0.75,
+        "Recall": 0.7,
+        "F1": 0.8235,
         "FAR": 0.0
       },
       "FP": [],
       "FN": [
         "gmd_s4_fall_06(fall_floor|span=4.9s)",
         "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_12(fall_floor|span=2.5s)",
         "gmd_s4_fall_15(fall_floor|span=3.18s)"
       ],
       "slices": {
@@ -66,7 +65,7 @@
         },
         "fall_floor": {
           "total": 10,
-          "triggered": 6
+          "triggered": 7
         }
       },
       "hud_prob_calibration": {
@@ -79,21 +78,20 @@
     },
     "with_room4_bed_roi": {
       "metrics": {
-        "TP": 5,
+        "TP": 6,
         "TN": 20,
         "FP": 0,
-        "FN": 5,
-        "Accuracy": 0.8333,
+        "FN": 4,
+        "Accuracy": 0.8667,
         "Precision": 1.0,
-        "Recall": 0.5,
-        "F1": 0.6667,
+        "Recall": 0.6,
+        "F1": 0.75,
         "FAR": 0.0
       },
       "FP": [],
       "FN": [
         "gmd_s4_fall_06(fall_floor|span=4.9s)",
         "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_12(fall_floor|span=2.5s)",
         "gmd_s4_fall_14(fall_floor|span=4.2s)",
         "gmd_s4_fall_15(fall_floor|span=3.18s)"
       ],
@@ -124,7 +122,7 @@
         },
         "fall_floor": {
           "total": 10,
-          "triggered": 5
+          "triggered": 6
         }
       },
       "hud_prob_calibration": {
@@ -280,21 +278,20 @@
     "note": "100% Uniform Edge ONNX Opset-12 Multi-Track across all 4 subjects/rooms (Strict Live T_LIE=2.1s, 0% EOF-Hold, No Bed ROI; 149 active clips with repaired temporal intervals; 4 ultra-short <2.2s clips excluded from live 2.1s check -> 145 evaluated clips: 64 floor falls + 81 home-room ADLs).",
     "train_s1_s2_no_bed_roi": {
       "metrics": {
-        "TP": 33,
+        "TP": 34,
         "TN": 38,
         "FP": 1,
-        "FN": 3,
-        "Accuracy": 0.9467,
-        "Precision": 0.9706,
-        "Recall": 0.9167,
-        "F1": 0.9429,
+        "FN": 2,
+        "Accuracy": 0.96,
+        "Precision": 0.9714,
+        "Recall": 0.9444,
+        "F1": 0.9577,
         "FAR": 0.0256
       },
       "FP": [
         "gmd_s2_adl_22(adl_pushup)"
       ],
       "FN": [
-        "gmd_s1_fall_14(fall_floor|span=4.7s)",
         "gmd_s2_fall_11(fall_from_bed_to_floor|span=4.1s)",
         "gmd_s2_fall_12(fall_floor|span=5.1s)"
       ],
@@ -313,7 +310,7 @@
         },
         "fall_floor": {
           "total": 34,
-          "triggered": 32
+          "triggered": 33
         },
         "adl_bend_exercise": {
           "total": 3,
@@ -343,28 +340,26 @@
     "all_4_rooms_combined_no_bed_roi": {
       "evaluated_clips_total": 145,
       "metrics": {
-        "TP": 55,
+        "TP": 57,
         "TN": 80,
         "FP": 1,
-        "FN": 9,
-        "Accuracy": 0.931,
-        "Precision": 0.9821,
-        "Recall": 0.8594,
-        "F1": 0.9167,
+        "FN": 7,
+        "Accuracy": 0.9448,
+        "Precision": 0.9828,
+        "Recall": 0.8906,
+        "F1": 0.9344,
         "FAR": 0.0123
       },
       "FP": [
         "gmd_s2_adl_22(adl_pushup)"
       ],
       "FN": [
-        "gmd_s1_fall_14(fall_floor|span=4.7s)",
         "gmd_s2_fall_11(fall_from_bed_to_floor|span=4.1s)",
         "gmd_s2_fall_12(fall_floor|span=5.1s)",
         "gmd_s3_fall_12(fall_from_bed_to_floor|span=2.4s)",
         "gmd_s3_fall_16(fall_floor|span=4.28s)",
         "gmd_s4_fall_06(fall_floor|span=4.9s)",
         "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_12(fall_floor|span=2.5s)",
         "gmd_s4_fall_15(fall_floor|span=3.18s)"
       ],
       "slices": {
@@ -382,7 +377,7 @@
         },
         "fall_floor": {
           "total": 61,
-          "triggered": 54
+          "triggered": 56
         },
         "adl_bend_exercise": {
           "total": 7,
@@ -537,8 +532,8 @@
   "6_jetson_nano_4gb_budget_and_py36_audit": {
     "py36_runtime_violations": [],
     "py36_compatible": true,
-    "postproc_mean_ms": 2.141,
-    "postproc_p95_ms": 3.124,
+    "postproc_mean_ms": 1.383,
+    "postproc_p95_ms": 2.12,
     "onnx_exists_mb": 13.38,
     "tcn_numpy_exists_kb": 37.59
   }
