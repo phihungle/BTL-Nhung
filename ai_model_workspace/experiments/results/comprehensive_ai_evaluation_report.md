@@ -17,7 +17,7 @@ Pipeline AI gồm 2 tầng xử lý nhân quả chạy trực tiếp trên **`NV
    - **Tầng 1 — `SpatiotemporalFallFSM`:** Tính đặc trưng bất biến khoảng cách (`v_y`, góc lưng `theta_torso` trên miền `0°..180°`, tỉ lệ `R_AR = W/H`, năng lượng chuyển động `E_motion`), đếm đủ **100% `T_LIE`** theo `FR-01` (`2.0..5.0 s`, mặc định `2.1 s`), hỗ trợ **Smart 2-Point Bed ROI** (mặc định `[]` để tránh vùng mù khi chuyển phòng), kiểm tra tư thế chống tay plank (`is_plank_arm_propped`), bàn giao neo đổi `Track ID` (`6.5 s`), và chỉ phát `PERSON_UP` (`FR-03`) khi không còn người ngã (`N_fallen == 0`) đủ `T_UP = 1.0 s`.
    - **Tầng 2 — `CausalFallTCN` thuần NumPy (`models/checkpoints/causal_fall_tcn_gen5.npz`, `37.59 KB`):** Mạng tích chập nhân quả 1D (`W = 75` frame, gộp `BatchNorm`, sai số `< 1e-5` so với PyTorch), đồng xác nhận các ca ngã sập bất động đủ `100% T_LIE` khi phối cảnh góc camera làm che lấp hình chiếu 2D (ngoài Bed ROI, không chống tay plank) và hiển thị xác suất mượt `p_fall` lên HUD.
 4. **Giao tiếp `SPI1` sang `STM32F103C8T6` (`src/spi_packet.py`, `src/spi_master_driver.py`):**
-   - Khung **6 byte `CRC-8 (0x07)`** qua `/dev/spidev0.0` (`1 MHz, Mode 0`), `MISO Byte[3] = 0x00`, đồng bộ trạng thái `STM32` (`IDLE`, `WAIT_30S`, `ALARM_SMS`, `WAIT_ACK`, `RECOVERY`, `EXHAUSTED`), hỗ trợ cờ **`MISO_FLAG_ACK_RECEIVED = 0x04`** chốt tắt còi theo ca (`Episode ACK Latch`) và tự khôi phục khi `STM32` reset `IWDG`.
+   - Khung **6 byte `CRC-8 (0x07)`** qua `/dev/spidev0.0` (`1 MHz, Mode 0`, kèm fallback `ioctl` chuẩn Python 3.6 không cần cài thêm gói `spidev`), tự đồng bộ `ACK_SEQ` (`MISO Byte[3]`) khi khởi động lại, đồng bộ 6 trạng thái `STM32` (`IDLE`, `WAIT_30S`, `ALARM_SMS`, `WAIT_ACK`, `RECOVERY`, `EXHAUSTED`), hỗ trợ cờ **`MISO_FLAG_ACK_RECEIVED = 0x04`** chốt tắt còi theo ca (`Episode ACK Latch`) và tự khôi phục khi `STM32` reset `IWDG`.
 
 ---
 
@@ -86,8 +86,8 @@ Toàn bộ dữ liệu được kiểm tra mã băm `SHA-256` chống trùng l�
 | **1. Kiểm thử chức năng `04_SPEC` (`spec_acceptance_16_9/`, `10` kịch bản)** | **`10/10 PASS`**: `FR-01` ngã sáng/tối (`3/3`), `FR-02` sinh hoạt (`4/4`), `FR-03` ngã -> đứng dậy phát `0x11 PERSON_UP` (`2/2`), cảnh 2 người nạn nhân + người chăm sóc (`PASS`, không tắt nhầm báo động). |
 | **2. Chạy liên tục `46.9 s` + SPI `STM32` + nghẽn Wi-Fi RTSP** | **`7/7 PASS`**: ADL `0` FP -> Ngã #1 (`0x10`, `WAIT_30S`) -> Đứng dậy (`0x11`, `IDLE`) -> Chống đẩy `0` FP -> Ngã #2 + `PB1 ACK (0x04)` -> `10` nhịp nghẽn Wi-Fi `ARG=2` (giữ nguyên `ACK`) -> Đứng dậy xóa `ACK` -> Ngã #3 cùng `ID=1` vẫn phát `0x10`. |
 | **3. Tương thích `Python 3.6.9` (`L4T R32.7.5`) và gói triển khai** | **`0` lỗi AST**, không import `torch/ultralytics/pycuda` trong `dist/fall_ai_jetson_nano_r32_7_5.tar.gz` (`11.10 MB`, chuẩn dòng `LF`). |
-| **4. Độ trễ hậu xử lý CPU (quỹ `15 FPS = 66.7 ms/frame`)** | **`~1.06 ms/frame`** (`p95 = 1.33 ms`, chiếm `~1.6%` quỹ thời gian `15 FPS`). |
-| **5. Bộ kiểm thử tự động (`tests/test_ai_pipeline.py`)** | **`43/43 PASS`** (kiểm tra 17 khớp, FSM `T_LIE`, SPI 6-byte, toàn vẹn `219` clip `URFD+GMDCSA-24`, `04_SPEC` và giải nén độc lập tarball Jetson). |
+| **4. Độ trễ hậu xử lý CPU (quỹ `15 FPS = 66.7 ms/frame`)** | **`~0.97 ms/frame`** (`p95 = 1.78 ms`, chiếm `~1.5%` quỹ thời gian `15 FPS`). |
+| **5. Bộ kiểm thử tự động (`tests/test_ai_pipeline.py`)** | **`44/44 PASS`** (kiểm tra 17 khớp, FSM `T_LIE`, chống phát nhầm `PERSON_UP` khi mất dấu `>35 s`, đồng bộ `ACK_SEQ` SPI 6-byte, toàn vẹn `319` video và giải nén độc lập tarball Jetson). |
 
 ---
 

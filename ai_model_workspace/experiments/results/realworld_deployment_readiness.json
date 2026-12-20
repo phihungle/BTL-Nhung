@@ -532,8 +532,8 @@
   "6_jetson_nano_4gb_budget_and_py36_audit": {
     "py36_runtime_violations": [],
     "py36_compatible": true,
-    "postproc_mean_ms": 1.383,
-    "postproc_p95_ms": 2.12,
+    "postproc_mean_ms": 0.973,
+    "postproc_p95_ms": 1.778,
     "onnx_exists_mb": 13.38,
     "tcn_numpy_exists_kb": 37.59
   }

@@ -1,6 +1,6 @@
 # Khối AI Phát Hiện Té Ngã Trên Jetson Nano (`ai_model_workspace`)
 
-Thư mục này chứa mã nguồn Python (`3.6.9+`), file cấu hình, manifest chia 3 tập dữ liệu `URFD`, `GMDCSA-24` & `CAUCAFall` (`319` video), biểu đồ kết quả thực nghiệm, báo cáo và bộ 43 bài kiểm thử cho phần AI trong đồ án môn Hệ Thống Nhúng. Các file dung lượng lớn (`.venv/`, video `.mp4`/`.avi`, chuỗi pose `.npz`, trọng số `.pt/.onnx/.engine`, `dist/*.tar.gz`) được bỏ qua trong `.gitignore`.
+Thư mục này chứa mã nguồn Python (`3.6.9+`), file cấu hình, manifest chia 3 tập dữ liệu `URFD`, `GMDCSA-24` & `CAUCAFall` (`319` video), biểu đồ kết quả thực nghiệm, báo cáo và bộ 44 bài kiểm thử cho phần AI trong đồ án môn Hệ Thống Nhúng. Các file dung lượng lớn (`.venv/`, video `.mp4`/`.avi`, chuỗi pose `.npz`, trọng số `.pt/.onnx/.engine`, `dist/*.tar.gz`) được bỏ qua trong `.gitignore`.
 
 ---
 
@@ -69,7 +69,7 @@ ai_model_workspace/
 │       ├── final_ai_benchmark_overview.png        # Biểu đồ hiệu năng 4 phòng, 81 clip ADL và phân bố xác suất TCN
 │       └── edge_latency_and_fps_benchmark.png     # Biểu đồ độ trễ suy luận trên quỹ 15 FPS và kích thước file deploy trên Jetson Nano
 └── tests/
-    └── test_ai_pipeline.py                        # Bộ 43 bài test tự động (43/43 PASS, gồm test dữ liệu và giải nén tarball Jetson)
+    └── test_ai_pipeline.py                        # Bộ 44 bài test tự động (44/44 PASS, gồm test dữ liệu, mất dấu >35s, ACK_SEQ và tarball Jetson)
 ```
 
 ---
@@ -78,7 +78,7 @@ ai_model_workspace/
 
 ### 2.1. Chạy kiểm thử trên Windows (`.venv`)
 ```powershell
-# 1. Chạy bộ 43 bài kiểm thử tự động (AST Python 3.6.9, T_LIE, SPI 0x04, toàn vẹn dữ liệu, tarball Jetson)
+# 1. Chạy bộ 44 bài kiểm thử tự động (AST Python 3.6.9, T_LIE, SPI ACK_SEQ/0x04, toàn vẹn dữ liệu, tarball Jetson)
 .\.venv\Scripts\python.exe -B tests\test_ai_pipeline.py
 
 # 2. Chạy thử trực tiếp với Webcam ('--source 0') hoặc camera EZVIZ RTSP

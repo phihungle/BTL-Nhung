@@ -1098,8 +1098,8 @@ def run_tests() -> int:
         and rw_j["4_continuous_multiepisode_spi_and_wifi_stall"]["passed"] is True
         and rw_j["5_real_pixel_2person_composite_onnx12"]["passed"] is True
         and rw_j["6_jetson_nano_4gb_budget_and_py36_audit"]["py36_compatible"] is True
-        and ("219" in rep_md)
-        and ("43/43" in rep_md)
+        and ("319" in rep_md)
+        and ("44/44" in rep_md)
     )
     assert_case(
         "42. Cổng nhất quán Sản phẩm Bàn giao Cuối cùng (JSON + Biểu đồ 300 DPI + Báo cáo + Tarball Jetson)",
@@ -1135,6 +1135,59 @@ def run_tests() -> int:
     assert_case(
         "43. Đóng băng Dữ liệu (219/219 ONNX-12, 0 SHA-256 Leakage, 0 lỗi nhãn) & Bộ nghiệm thu 04_SPEC (10/10, PERSON_UP 2/2)",
         freeze_ok and spec_ok,
+    )
+
+    # 44: Safety Hold on Unconscious Victim Detector Dropout (>35s dark occlusion: 0 false PERSON_UP) + STM32 ACK_SEQ Sync + CAUCAFall Zero-Shot
+    from src.spi_master_driver import _LinuxIoctlSpiDev
+
+    fsm_dark_hold = SpatiotemporalFallFSM(clone_cfg(cfg.kinematics, bed_exclusion_polygons=(), t_lie_sec=2.1), cfg.spi)
+    dh_fell, dh_false_up, dh_real_up = False, False, False
+    for step_i in range(int(42.0 * 15)):
+        t = step_i * dt
+        if t < 0.7:
+            pl_dh = [_pose(1, t, 5.0, 0.40, uy=120.0, h=210.0, cx=260.0)]
+        elif t < 1.1:
+            r = (t - 0.7) / 0.4
+            pl_dh = [_pose(1, t, 5.0 + 80.0 * r, 0.40 + 1.7 * r, uy=120.0 + 185.0 * r, h=210.0 - 115.0 * r, cx=260.0)]
+        elif t < 4.0:
+            pl_dh = [_pose(1, t, 85.0, 2.1, uy=305.0, h=95.0, cx=260.0)]
+        elif t < 39.5:
+            # Mất dấu hoàn toàn 35.5 giây trong bóng tối (> 30s WAIT_30S, không có người nào đứng dậy)
+            pl_dh = []
+        else:
+            # Phút cuối nạn nhân thực sự bò ra và đứng thẳng dậy dưới ID mới = 19 đủ T_UP >= 1.0s
+            pl_dh = [_pose(19, t, 5.0, 0.40, uy=125.0, h=208.0, cx=390.0)]
+        dec_dh = fsm_dark_hold.step(pl_dh, t, frame_size=(640, 360))
+        if dec_dh.cmd_byte == cfg.spi.cmd_fall_confirmed:
+            dh_fell = True
+        if dec_dh.cmd_byte == cfg.spi.cmd_person_up:
+            if t < 39.5:
+                dh_false_up = True
+            else:
+                dh_real_up = True
+
+    spi_seq_sync = JetsonSPIMaster(use_hardware=False)
+    head_ack5 = bytes([0x5A, 0x00, 0x01, 0x05])
+    spi_seq_sync._virtual_stm32._next_miso = [0x5A, 0x00, 0x01, 0x05, crc8_0x07(head_ack5), 0xA5]
+    _ = spi_seq_sync.send_ai_decision(0x01, 1, has_active_fall=False)
+    rec_ev6 = spi_seq_sync.send_ai_decision(0x10, 1, has_active_fall=True)
+    spi_seq_sync.close()
+
+    cauca_p = WS_ROOT / "experiments" / "results" / "caucafall_zeroshot_benchmark.json"
+    cauca_ok = False
+    if cauca_p.exists():
+        cj = json.loads(cauca_p.read_text(encoding="utf-8"))
+        cm = cj.get("ours_strict_default_t_lie_2_1s", {}).get("metrics", {})
+        cauca_ok = cm.get("N") == 100 and cm.get("FAR") == 0.0 and "G02_AwaisShah75_CONFIRMED_FALL" in cj.get("baselines_on_caucafall_100", {})
+
+    assert_case(
+        "44. Chống phát nhầm PERSON_UP khi mất dấu nạn nhân 35s + Đồng bộ ACK_SEQ STM32 (SEQ=5->6) + CAUCAFall Zero-Shot (N=100)",
+        dh_fell
+        and (not dh_false_up)
+        and dh_real_up
+        and hasattr(_LinuxIoctlSpiDev, "xfer2")
+        and rec_ev6.mosi_frame[3] == 6
+        and cauca_ok,
     )
 
     passed = sum(1 for _, ok in checks if ok)
