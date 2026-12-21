@@ -1,0 +1,338 @@
+{
+  "dataset": "Le2i / ImViA Multi-Room Training Subset (Training ONLY - Zero Overlap with URFD/GMDCSA/CAUCAFall)",
+  "counts": {
+    "total": 32,
+    "fall": 20,
+    "adl": 12,
+    "rooms": [
+      "Coffee_room_01",
+      "Coffee_room_02",
+      "Home_01",
+      "Home_02",
+      "Lecture_room",
+      "Office"
+    ]
+  },
+  "train": [
+    {
+      "seq_id": "le2i_coffee_room_01_fall_1",
+      "room": "Coffee_room_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_01_fall_1.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_01_fall",
+      "fall_start_sec": 1.92,
+      "fall_end_sec": 3.2,
+      "duration_sec": 6.27
+    },
+    {
+      "seq_id": "le2i_coffee_room_01_fall_15",
+      "room": "Coffee_room_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_01_fall_15.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_01_fall",
+      "fall_start_sec": 1.92,
+      "fall_end_sec": 2.92,
+      "duration_sec": 5.6
+    },
+    {
+      "seq_id": "le2i_coffee_room_01_fall_30",
+      "room": "Coffee_room_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_01_fall_30.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_01_fall",
+      "fall_start_sec": 3.2,
+      "fall_end_sec": 4.16,
+      "duration_sec": 5.8
+    },
+    {
+      "seq_id": "le2i_coffee_room_01_fall_42",
+      "room": "Coffee_room_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_01_fall_42.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_01_fall",
+      "fall_start_sec": 4.44,
+      "fall_end_sec": 5.24,
+      "duration_sec": 6.33
+    },
+    {
+      "seq_id": "le2i_coffee_room_01_fall_44",
+      "room": "Coffee_room_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_01_fall_44.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_01_fall",
+      "fall_start_sec": 2.16,
+      "fall_end_sec": 3.44,
+      "duration_sec": 5.33
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_adl_66",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_adl_66.mp4",
+      "label": 0,
+      "scenario": "le2i_coffee_room_02_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 11.93
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_fall_51",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_fall_51.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_02_fall",
+      "fall_start_sec": 3.04,
+      "fall_end_sec": 4.68,
+      "duration_sec": 8.13
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_fall_52",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_fall_52.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_02_fall",
+      "fall_start_sec": 0.04,
+      "fall_end_sec": 0.08,
+      "duration_sec": 8.6
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_fall_54",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_fall_54.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_02_fall",
+      "fall_start_sec": 6.28,
+      "fall_end_sec": 7.16,
+      "duration_sec": 10.07
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_fall_59",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_fall_59.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_02_fall",
+      "fall_start_sec": 5.36,
+      "fall_end_sec": 6.28,
+      "duration_sec": 10.07
+    },
+    {
+      "seq_id": "le2i_coffee_room_02_fall_64",
+      "room": "Coffee_room_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_coffee_room_02_fall_64.mp4",
+      "label": 1,
+      "scenario": "le2i_coffee_room_02_fall",
+      "fall_start_sec": 5.48,
+      "fall_end_sec": 6.48,
+      "duration_sec": 8.47
+    },
+    {
+      "seq_id": "le2i_home_01_fall_12",
+      "room": "Home_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_01_fall_12.mp4",
+      "label": 1,
+      "scenario": "le2i_home_01_fall",
+      "fall_start_sec": 6.44,
+      "fall_end_sec": 6.92,
+      "duration_sec": 9.0
+    },
+    {
+      "seq_id": "le2i_home_01_fall_17",
+      "room": "Home_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_01_fall_17.mp4",
+      "label": 1,
+      "scenario": "le2i_home_01_fall",
+      "fall_start_sec": 6.16,
+      "fall_end_sec": 6.76,
+      "duration_sec": 10.0
+    },
+    {
+      "seq_id": "le2i_home_01_fall_19",
+      "room": "Home_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_01_fall_19.mp4",
+      "label": 1,
+      "scenario": "le2i_home_01_fall",
+      "fall_start_sec": 5.16,
+      "fall_end_sec": 5.56,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_01_fall_24",
+      "room": "Home_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_01_fall_24.mp4",
+      "label": 1,
+      "scenario": "le2i_home_01_fall",
+      "fall_start_sec": 5.24,
+      "fall_end_sec": 5.68,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_01_fall_30",
+      "room": "Home_01",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_01_fall_30.mp4",
+      "label": 1,
+      "scenario": "le2i_home_01_fall",
+      "fall_start_sec": 4.92,
+      "fall_end_sec": 5.52,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_02_adl_38",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_adl_38.mp4",
+      "label": 0,
+      "scenario": "le2i_home_02_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_02_adl_39",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_adl_39.mp4",
+      "label": 0,
+      "scenario": "le2i_home_02_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_02_adl_42",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_adl_42.mp4",
+      "label": 0,
+      "scenario": "le2i_home_02_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 7.0
+    },
+    {
+      "seq_id": "le2i_home_02_adl_43",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_adl_43.mp4",
+      "label": 0,
+      "scenario": "le2i_home_02_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 7.0
+    },
+    {
+      "seq_id": "le2i_home_02_fall_32",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_fall_32.mp4",
+      "label": 1,
+      "scenario": "le2i_home_02_fall",
+      "fall_start_sec": 3.48,
+      "fall_end_sec": 3.96,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_02_fall_33",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_fall_33.mp4",
+      "label": 1,
+      "scenario": "le2i_home_02_fall",
+      "fall_start_sec": 5.08,
+      "fall_end_sec": 5.6,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_home_02_fall_34",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_fall_34.mp4",
+      "label": 1,
+      "scenario": "le2i_home_02_fall",
+      "fall_start_sec": 6.28,
+      "fall_end_sec": 6.8,
+      "duration_sec": 10.0
+    },
+    {
+      "seq_id": "le2i_home_02_fall_35",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_fall_35.mp4",
+      "label": 1,
+      "scenario": "le2i_home_02_fall",
+      "fall_start_sec": 5.44,
+      "fall_end_sec": 5.96,
+      "duration_sec": 9.0
+    },
+    {
+      "seq_id": "le2i_home_02_fall_36",
+      "room": "Home_02",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_home_02_fall_36.mp4",
+      "label": 1,
+      "scenario": "le2i_home_02_fall",
+      "fall_start_sec": 4.96,
+      "fall_end_sec": 5.56,
+      "duration_sec": 8.0
+    },
+    {
+      "seq_id": "le2i_lecture_room_adl_1",
+      "room": "Lecture_room",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_lecture_room_adl_1.mp4",
+      "label": 0,
+      "scenario": "le2i_lecture_room_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 11.4
+    },
+    {
+      "seq_id": "le2i_lecture_room_adl_20",
+      "room": "Lecture_room",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_lecture_room_adl_20.mp4",
+      "label": 0,
+      "scenario": "le2i_lecture_room_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 11.93
+    },
+    {
+      "seq_id": "le2i_lecture_room_adl_27",
+      "room": "Lecture_room",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_lecture_room_adl_27.mp4",
+      "label": 0,
+      "scenario": "le2i_lecture_room_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 10.33
+    },
+    {
+      "seq_id": "le2i_lecture_room_adl_6",
+      "room": "Lecture_room",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_lecture_room_adl_6.mp4",
+      "label": 0,
+      "scenario": "le2i_lecture_room_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 11.4
+    },
+    {
+      "seq_id": "le2i_office_adl_11",
+      "room": "Office",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_office_adl_11.mp4",
+      "label": 0,
+      "scenario": "le2i_office_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 7.73
+    },
+    {
+      "seq_id": "le2i_office_adl_14",
+      "room": "Office",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_office_adl_14.mp4",
+      "label": 0,
+      "scenario": "le2i_office_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 6.93
+    },
+    {
+      "seq_id": "le2i_office_adl_9",
+      "room": "Office",
+      "video_rel": "raw_videos/le2i_train_16_9/le2i_office_adl_9.mp4",
+      "label": 0,
+      "scenario": "le2i_office_adl",
+      "fall_start_sec": 0.0,
+      "fall_end_sec": 0.0,
+      "duration_sec": 8.27
+    }
+  ]
+}
