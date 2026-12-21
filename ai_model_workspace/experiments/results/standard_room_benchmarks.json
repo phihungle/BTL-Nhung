@@ -45,18 +45,16 @@
   "urfd_full_70_no_bed_roi": {
     "metrics": {
       "TP": 30,
-      "TN": 37,
-      "FP": 3,
+      "TN": 39,
+      "FP": 1,
       "FN": 0,
-      "Accuracy": 0.9571,
-      "Precision": 0.9091,
+      "Accuracy": 0.9857,
+      "Precision": 0.9677,
       "Recall": 1.0,
-      "F1": 0.9524,
-      "FAR": 0.075
+      "F1": 0.9836,
+      "FAR": 0.025
     },
     "FP": [
-      "adl-31(real_adl_lying_bed_couch)",
-      "adl-32(real_adl_lying_bed_couch)",
       "adl-35(real_adl_lying_bed_couch)"
     ],
     "FN": [],
@@ -67,7 +65,7 @@
       },
       "real_adl_lying_bed_couch": {
         "total": 16,
-        "triggered": 3
+        "triggered": 1
       },
       "real_adl_sit_walk_daily": {
         "total": 18,
@@ -122,10 +120,8 @@
   },
   "urfd_40_adls_strict_live_T_LIE_2_1s": {
     "no_bed_roi": {
-      "FAR": 0.075,
+      "FAR": 0.025,
       "FP": [
-        "adl-31(real_adl_lying_bed_couch)",
-        "adl-32(real_adl_lying_bed_couch)",
         "adl-35(real_adl_lying_bed_couch)"
       ],
       "slices": {
@@ -135,7 +131,7 @@
         },
         "real_adl_lying_bed_couch": {
           "total": 16,
-          "triggered": 3
+          "triggered": 1
         },
         "real_adl_sit_walk_daily": {
           "total": 18,

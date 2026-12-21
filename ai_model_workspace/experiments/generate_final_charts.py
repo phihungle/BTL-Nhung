@@ -112,7 +112,16 @@ def generate_benchmark_overview(std: dict, rw: dict, cauca: dict) -> Path:
     ax.invert_yaxis()
     ax.set_xlim(0, max(tn_counts) + 8.5)
     ax.set_xlabel("Số clip sinh hoạt gia đình 16:9", fontsize=9.5, fontweight="bold")
-    ax.set_title("(B) Kiểm toán Báo giả trên 81 Clip Sinh Hoạt 4 Phòng\n(Chưa khoanh Bed ROI — Tổng TN = 80/81, FAR = 1.23%)", fontsize=9.8, fontweight="bold", pad=8)
+    tot_adl_4r = sum(tn_counts) + sum(fp_counts)
+    far_adl_4r = 100.0 * sum(fp_counts) / max(1, tot_adl_4r)
+    ax.set_title(
+        "(B) Kiểm toán Báo giả trên {} Clip Sinh Hoạt 4 Phòng\n(Chưa khoanh Bed ROI — Tổng TN = {}/{}, FAR = {:.2f}%)".format(
+            tot_adl_4r, sum(tn_counts), tot_adl_4r, far_adl_4r
+        ),
+        fontsize=9.8,
+        fontweight="bold",
+        pad=8,
+    )
     ax.grid(axis="x", linestyle="--", alpha=0.35)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 

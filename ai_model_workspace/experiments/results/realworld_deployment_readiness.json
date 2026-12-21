@@ -22,22 +22,18 @@
     ],
     "no_bed_roi": {
       "metrics": {
-        "TP": 7,
+        "TP": 10,
         "TN": 20,
         "FP": 0,
-        "FN": 3,
-        "Accuracy": 0.9,
+        "FN": 0,
+        "Accuracy": 1.0,
         "Precision": 1.0,
-        "Recall": 0.7,
-        "F1": 0.8235,
+        "Recall": 1.0,
+        "F1": 1.0,
         "FAR": 0.0
       },
       "FP": [],
-      "FN": [
-        "gmd_s4_fall_06(fall_floor|span=4.9s)",
-        "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_15(fall_floor|span=3.18s)"
-      ],
+      "FN": [],
       "slices": {
         "adl_daily_sit_walk": {
           "total": 7,
@@ -65,35 +61,32 @@
         },
         "fall_floor": {
           "total": 10,
-          "triggered": 7
+          "triggered": 10
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.0066,
-        "ADL_frame_p90": 0.0335,
-        "ADL_clip_p90_median": 0.0145,
-        "Fall_clip_peak_median": 0.9748,
-        "Fall_clip_peak_min": 0.6751
+        "ADL_frame_median": 0.0176,
+        "ADL_frame_p90": 0.0836,
+        "ADL_clip_p90_median": 0.0531,
+        "Fall_clip_peak_median": 0.976,
+        "Fall_clip_peak_min": 0.7792
       }
     },
     "with_room4_bed_roi": {
       "metrics": {
-        "TP": 6,
+        "TP": 9,
         "TN": 20,
         "FP": 0,
-        "FN": 4,
-        "Accuracy": 0.8667,
+        "FN": 1,
+        "Accuracy": 0.9667,
         "Precision": 1.0,
-        "Recall": 0.6,
-        "F1": 0.75,
+        "Recall": 0.9,
+        "F1": 0.9474,
         "FAR": 0.0
       },
       "FP": [],
       "FN": [
-        "gmd_s4_fall_06(fall_floor|span=4.9s)",
-        "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_14(fall_floor|span=4.2s)",
-        "gmd_s4_fall_15(fall_floor|span=3.18s)"
+        "gmd_s4_fall_14(fall_floor|span=4.2s)"
       ],
       "slices": {
         "adl_daily_sit_walk": {
@@ -122,15 +115,15 @@
         },
         "fall_floor": {
           "total": 10,
-          "triggered": 6
+          "triggered": 9
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.0066,
-        "ADL_frame_p90": 0.0335,
-        "ADL_clip_p90_median": 0.0145,
-        "Fall_clip_peak_median": 0.9748,
-        "Fall_clip_peak_min": 0.6751
+        "ADL_frame_median": 0.0176,
+        "ADL_frame_p90": 0.0836,
+        "ADL_clip_p90_median": 0.0531,
+        "Fall_clip_peak_median": 0.976,
+        "Fall_clip_peak_min": 0.7792
       }
     }
   },
@@ -207,11 +200,11 @@
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.009,
-        "ADL_frame_p90": 0.0235,
-        "ADL_clip_p90_median": 0.015,
-        "Fall_clip_peak_median": 0.9675,
-        "Fall_clip_peak_min": 0.5881
+        "ADL_frame_median": 0.0245,
+        "ADL_frame_p90": 0.1576,
+        "ADL_clip_p90_median": 0.0535,
+        "Fall_clip_peak_median": 0.9659,
+        "Fall_clip_peak_min": 0.4455
       }
     },
     "with_room3_bed_roi": {
@@ -266,11 +259,11 @@
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.009,
-        "ADL_frame_p90": 0.0235,
-        "ADL_clip_p90_median": 0.015,
-        "Fall_clip_peak_median": 0.9675,
-        "Fall_clip_peak_min": 0.5881
+        "ADL_frame_median": 0.0245,
+        "ADL_frame_p90": 0.1576,
+        "ADL_clip_p90_median": 0.0535,
+        "Fall_clip_peak_median": 0.9659,
+        "Fall_clip_peak_min": 0.4455
       }
     }
   },
@@ -289,16 +282,16 @@
         "FAR": 0.0256
       },
       "FP": [
-        "gmd_s2_adl_22(adl_pushup)"
+        "gmd_s2_adl_12(adl_sleeping_bed)"
       ],
       "FN": [
-        "gmd_s2_fall_11(fall_from_bed_to_floor|span=4.1s)",
+        "gmd_s1_fall_06(fall_floor|span=2.8s)",
         "gmd_s2_fall_12(fall_floor|span=5.1s)"
       ],
       "slices": {
         "adl_sleeping_bed": {
           "total": 7,
-          "triggered": 0
+          "triggered": 1
         },
         "adl_daily_sit_walk": {
           "total": 18,
@@ -310,7 +303,7 @@
         },
         "fall_floor": {
           "total": 34,
-          "triggered": 33
+          "triggered": 32
         },
         "adl_bend_exercise": {
           "total": 3,
@@ -322,50 +315,47 @@
         },
         "adl_pushup": {
           "total": 1,
-          "triggered": 1
+          "triggered": 0
         },
         "fall_from_bed_to_floor": {
           "total": 2,
-          "triggered": 1
+          "triggered": 2
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.0104,
-        "ADL_frame_p90": 0.0266,
-        "ADL_clip_p90_median": 0.0185,
-        "Fall_clip_peak_median": 0.9825,
-        "Fall_clip_peak_min": 0.3956
+        "ADL_frame_median": 0.0125,
+        "ADL_frame_p90": 0.0719,
+        "ADL_clip_p90_median": 0.042,
+        "Fall_clip_peak_median": 0.9742,
+        "Fall_clip_peak_min": 0.8928
       }
     },
     "all_4_rooms_combined_no_bed_roi": {
       "evaluated_clips_total": 145,
       "metrics": {
-        "TP": 57,
+        "TP": 60,
         "TN": 80,
         "FP": 1,
-        "FN": 7,
-        "Accuracy": 0.9448,
-        "Precision": 0.9828,
-        "Recall": 0.8906,
-        "F1": 0.9344,
+        "FN": 4,
+        "Accuracy": 0.9655,
+        "Precision": 0.9836,
+        "Recall": 0.9375,
+        "F1": 0.96,
         "FAR": 0.0123
       },
       "FP": [
-        "gmd_s2_adl_22(adl_pushup)"
+        "gmd_s2_adl_12(adl_sleeping_bed)"
       ],
       "FN": [
-        "gmd_s2_fall_11(fall_from_bed_to_floor|span=4.1s)",
+        "gmd_s1_fall_06(fall_floor|span=2.8s)",
         "gmd_s2_fall_12(fall_floor|span=5.1s)",
         "gmd_s3_fall_12(fall_from_bed_to_floor|span=2.4s)",
-        "gmd_s3_fall_16(fall_floor|span=4.28s)",
-        "gmd_s4_fall_06(fall_floor|span=4.9s)",
-        "gmd_s4_fall_10(fall_floor|span=2.8s)",
-        "gmd_s4_fall_15(fall_floor|span=3.18s)"
+        "gmd_s3_fall_16(fall_floor|span=4.28s)"
       ],
       "slices": {
         "adl_sleeping_bed": {
           "total": 12,
-          "triggered": 0
+          "triggered": 1
         },
         "adl_daily_sit_walk": {
           "total": 34,
@@ -377,7 +367,7 @@
         },
         "fall_floor": {
           "total": 61,
-          "triggered": 56
+          "triggered": 58
         },
         "adl_bend_exercise": {
           "total": 7,
@@ -389,11 +379,11 @@
         },
         "adl_pushup": {
           "total": 4,
-          "triggered": 1
+          "triggered": 0
         },
         "fall_from_bed_to_floor": {
           "total": 3,
-          "triggered": 1
+          "triggered": 2
         },
         "adl_sleeping_floor": {
           "total": 2,
@@ -456,11 +446,11 @@
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.0133,
-        "ADL_frame_p90": 0.0672,
-        "ADL_clip_p90_median": 0.034,
-        "Fall_clip_peak_median": 0.9864,
-        "Fall_clip_peak_min": 0.9017
+        "ADL_frame_median": 0.012,
+        "ADL_frame_p90": 0.1478,
+        "ADL_clip_p90_median": 0.0746,
+        "Fall_clip_peak_median": 0.9932,
+        "Fall_clip_peak_min": 0.9173
       }
     },
     "with_smart_couch_roi": {
@@ -500,11 +490,11 @@
         }
       },
       "hud_prob_calibration": {
-        "ADL_frame_median": 0.0133,
-        "ADL_frame_p90": 0.0672,
-        "ADL_clip_p90_median": 0.034,
-        "Fall_clip_peak_median": 0.9864,
-        "Fall_clip_peak_min": 0.9017
+        "ADL_frame_median": 0.012,
+        "ADL_frame_p90": 0.1478,
+        "ADL_clip_p90_median": 0.0746,
+        "Fall_clip_peak_median": 0.9932,
+        "Fall_clip_peak_min": 0.9173
       }
     }
   },
@@ -525,16 +515,16 @@
     "passed": true,
     "backend": "onnx_standalone",
     "frames_processed": 100,
-    "max_simultaneous_tracks_detected": 3,
+    "max_simultaneous_tracks_detected": 4,
     "victim_fall_confirmed": true,
     "caregiver_caused_false_person_up": false
   },
   "6_jetson_nano_4gb_budget_and_py36_audit": {
     "py36_runtime_violations": [],
     "py36_compatible": true,
-    "postproc_mean_ms": 0.973,
-    "postproc_p95_ms": 1.778,
+    "postproc_mean_ms": 1.367,
+    "postproc_p95_ms": 2.166,
     "onnx_exists_mb": 13.38,
-    "tcn_numpy_exists_kb": 37.59
+    "tcn_numpy_exists_kb": 37.6
   }
 }

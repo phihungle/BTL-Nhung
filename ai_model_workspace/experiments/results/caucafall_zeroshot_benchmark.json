@@ -9,28 +9,28 @@
   },
   "ours_strict_default_t_lie_2_1s": {
     "t_lie_sec": 2.1,
-    "pose_frame_detection_rate": 0.876,
+    "pose_frame_detection_rate": 0.8676,
     "metrics": {
       "N": 100,
-      "TP": 22,
+      "TP": 29,
       "TN": 50,
       "FP": 0,
-      "FN": 28,
-      "Accuracy": 0.72,
+      "FN": 21,
+      "Accuracy": 0.79,
       "Accuracy_CI95": [
-        0.6251,
-        0.7986
+        0.7002,
+        0.8583
       ],
       "Precision": 1.0,
-      "Recall": 0.44,
+      "Recall": 0.58,
       "Recall_CI95": [
-        0.3116,
-        0.5769
+        0.4423,
+        0.7062
       ],
-      "F1": 0.6111,
+      "F1": 0.7342,
       "F1_CI95": [
-        0.459,
-        0.7342
+        0.6027,
+        0.8352
       ],
       "FAR": 0.0,
       "FAR_CI95": [
@@ -41,11 +41,11 @@
     "slices": {
       "fall_backwards": {
         "total": 10,
-        "triggered": 5
+        "triggered": 6
       },
       "fall_forward": {
         "total": 10,
-        "triggered": 3
+        "triggered": 5
       },
       "fall_left": {
         "total": 10,
@@ -53,11 +53,11 @@
       },
       "fall_right": {
         "total": 10,
-        "triggered": 7
+        "triggered": 9
       },
       "fall_sitting": {
         "total": 10,
-        "triggered": 1
+        "triggered": 3
       },
       "hop": {
         "total": 10,
@@ -92,61 +92,54 @@
       "cauca_s3_fall_backwards(fall_backwards|dur=8.3s)",
       "cauca_s3_fall_forward(fall_forward|dur=7.7s)",
       "cauca_s3_fall_left(fall_left|dur=8.6s)",
-      "cauca_s3_fall_right(fall_right|dur=11.0s)",
       "cauca_s3_fall_sitting(fall_sitting|dur=10.1s)",
       "cauca_s4_fall_backwards(fall_backwards|dur=9.6s)",
       "cauca_s4_fall_left(fall_left|dur=8.1s)",
       "cauca_s4_fall_right(fall_right|dur=7.5s)",
       "cauca_s4_fall_sitting(fall_sitting|dur=9.9s)",
-      "cauca_s5_fall_forward(fall_forward|dur=10.0s)",
       "cauca_s5_fall_sitting(fall_sitting|dur=11.4s)",
       "cauca_s6_fall_backwards(fall_backwards|dur=11.7s)",
       "cauca_s6_fall_left(fall_left|dur=11.4s)",
-      "cauca_s7_fall_backwards(fall_backwards|dur=12.6s)",
       "cauca_s7_fall_forward(fall_forward|dur=8.1s)",
       "cauca_s7_fall_sitting(fall_sitting|dur=10.3s)",
-      "cauca_s8_fall_forward(fall_forward|dur=6.1s)",
-      "cauca_s8_fall_right(fall_right|dur=11.4s)",
-      "cauca_s8_fall_sitting(fall_sitting|dur=11.7s)",
-      "cauca_s9_fall_forward(fall_forward|dur=7.4s)",
-      "cauca_s9_fall_sitting(fall_sitting|dur=10.8s)"
+      "cauca_s8_fall_forward(fall_forward|dur=6.1s)"
     ],
     "hud_prob_calibration": {
-      "ADL_frame_median": 0.0106,
-      "ADL_frame_p90": 0.0394,
-      "Fall_clip_peak_median": 0.6986,
-      "Fall_clip_peak_min": 0.0279
+      "ADL_frame_median": 0.0071,
+      "ADL_frame_p90": 0.0607,
+      "Fall_clip_peak_median": 0.9061,
+      "Fall_clip_peak_min": 0.0595
     }
   },
   "ours_diagnostic_short_clip_t_lie_1_5s": {
     "t_lie_sec": 1.5,
-    "pose_frame_detection_rate": 0.876,
+    "pose_frame_detection_rate": 0.8676,
     "metrics": {
       "N": 100,
-      "TP": 24,
-      "TN": 49,
-      "FP": 1,
-      "FN": 26,
-      "Accuracy": 0.73,
+      "TP": 32,
+      "TN": 50,
+      "FP": 0,
+      "FN": 18,
+      "Accuracy": 0.82,
       "Accuracy_CI95": [
-        0.6357,
-        0.8073
+        0.7333,
+        0.883
       ],
-      "Precision": 0.96,
-      "Recall": 0.48,
+      "Precision": 1.0,
+      "Recall": 0.64,
       "Recall_CI95": [
-        0.348,
-        0.6149
+        0.5014,
+        0.7586
       ],
-      "F1": 0.64,
+      "F1": 0.7805,
       "F1_CI95": [
-        0.5,
-        0.7606
+        0.6588,
+        0.8713
       ],
-      "FAR": 0.02,
+      "FAR": 0.0,
       "FAR_CI95": [
-        0.0035,
-        0.105
+        0.0,
+        0.0713
       ]
     },
     "slices": {
@@ -156,19 +149,19 @@
       },
       "fall_forward": {
         "total": 10,
-        "triggered": 3
+        "triggered": 5
       },
       "fall_left": {
         "total": 10,
-        "triggered": 6
+        "triggered": 9
       },
       "fall_right": {
         "total": 10,
-        "triggered": 7
+        "triggered": 9
       },
       "fall_sitting": {
         "total": 10,
-        "triggered": 2
+        "triggered": 3
       },
       "hop": {
         "total": 10,
@@ -180,7 +173,7 @@
       },
       "pick_up_object": {
         "total": 10,
-        "triggered": 1
+        "triggered": 0
       },
       "sit_down": {
         "total": 10,
@@ -191,66 +184,56 @@
         "triggered": 0
       }
     },
-    "FP_list": [
-      "cauca_s6_pick_up_object(pick_up_object|dur=10.1s)"
-    ],
+    "FP_list": [],
     "FN_list": [
       "cauca_s10_fall_forward(fall_forward|dur=12.2s)",
       "cauca_s10_fall_sitting(fall_sitting|dur=14.4s)",
       "cauca_s1_fall_forward(fall_forward|dur=9.5s)",
-      "cauca_s1_fall_left(fall_left|dur=4.3s)",
       "cauca_s1_fall_sitting(fall_sitting|dur=9.1s)",
       "cauca_s2_fall_backwards(fall_backwards|dur=6.0s)",
       "cauca_s2_fall_sitting(fall_sitting|dur=7.8s)",
       "cauca_s3_fall_backwards(fall_backwards|dur=8.3s)",
       "cauca_s3_fall_forward(fall_forward|dur=7.7s)",
       "cauca_s3_fall_left(fall_left|dur=8.6s)",
-      "cauca_s3_fall_right(fall_right|dur=11.0s)",
       "cauca_s3_fall_sitting(fall_sitting|dur=10.1s)",
       "cauca_s4_fall_backwards(fall_backwards|dur=9.6s)",
-      "cauca_s4_fall_left(fall_left|dur=8.1s)",
       "cauca_s4_fall_right(fall_right|dur=7.5s)",
       "cauca_s4_fall_sitting(fall_sitting|dur=9.9s)",
-      "cauca_s5_fall_forward(fall_forward|dur=10.0s)",
       "cauca_s5_fall_sitting(fall_sitting|dur=11.4s)",
       "cauca_s6_fall_backwards(fall_backwards|dur=11.7s)",
-      "cauca_s6_fall_left(fall_left|dur=11.4s)",
       "cauca_s7_fall_forward(fall_forward|dur=8.1s)",
       "cauca_s7_fall_sitting(fall_sitting|dur=10.3s)",
-      "cauca_s8_fall_forward(fall_forward|dur=6.1s)",
-      "cauca_s8_fall_right(fall_right|dur=11.4s)",
-      "cauca_s8_fall_sitting(fall_sitting|dur=11.7s)",
-      "cauca_s9_fall_forward(fall_forward|dur=7.4s)"
+      "cauca_s8_fall_forward(fall_forward|dur=6.1s)"
     ],
     "hud_prob_calibration": {
-      "ADL_frame_median": 0.0106,
-      "ADL_frame_p90": 0.0394,
-      "Fall_clip_peak_median": 0.6986,
-      "Fall_clip_peak_min": 0.0279
+      "ADL_frame_median": 0.0071,
+      "ADL_frame_p90": 0.0607,
+      "Fall_clip_peak_median": 0.9061,
+      "Fall_clip_peak_min": 0.0595
     }
   },
   "baselines_on_caucafall_100": {
     "G03_Varuni08": {
       "N": 100,
-      "TP": 48,
+      "TP": 50,
       "TN": 24,
       "FP": 26,
-      "FN": 2,
-      "Accuracy": 0.72,
+      "FN": 0,
+      "Accuracy": 0.74,
       "Accuracy_CI95": [
-        0.6251,
-        0.7986
+        0.6463,
+        0.816
       ],
-      "Precision": 0.6486,
-      "Recall": 0.96,
+      "Precision": 0.6579,
+      "Recall": 1.0,
       "Recall_CI95": [
-        0.8654,
-        0.989
+        0.9287,
+        1.0
       ],
-      "F1": 0.7742,
+      "F1": 0.7937,
       "F1_CI95": [
-        0.6833,
-        0.855
+        0.708,
+        0.8676
       ],
       "FAR": 0.52,
       "FAR_CI95": [
@@ -260,58 +243,58 @@
     },
     "G02_AwaisShah75_CONFIRMED_FALL": {
       "N": 100,
-      "TP": 2,
-      "TN": 48,
-      "FP": 2,
-      "FN": 48,
-      "Accuracy": 0.5,
+      "TP": 4,
+      "TN": 50,
+      "FP": 0,
+      "FN": 46,
+      "Accuracy": 0.54,
       "Accuracy_CI95": [
-        0.4038,
-        0.5962
+        0.4426,
+        0.6344
       ],
-      "Precision": 0.5,
-      "Recall": 0.04,
+      "Precision": 1.0,
+      "Recall": 0.08,
       "Recall_CI95": [
-        0.011,
-        0.1346
+        0.0315,
+        0.1884
       ],
-      "F1": 0.0741,
+      "F1": 0.1481,
       "F1_CI95": [
-        0.0,
-        0.1786
+        0.0364,
+        0.28
       ],
-      "FAR": 0.04,
+      "FAR": 0.0,
       "FAR_CI95": [
-        0.011,
-        0.1346
+        0.0,
+        0.0713
       ]
     },
     "G02_AwaisShah75_FALL_DETECTED": {
       "N": 100,
-      "TP": 49,
-      "TN": 4,
-      "FP": 46,
-      "FN": 1,
-      "Accuracy": 0.53,
+      "TP": 50,
+      "TN": 5,
+      "FP": 45,
+      "FN": 0,
+      "Accuracy": 0.55,
       "Accuracy_CI95": [
-        0.4329,
-        0.6249
+        0.4524,
+        0.6439
       ],
-      "Precision": 0.5158,
-      "Recall": 0.98,
+      "Precision": 0.5263,
+      "Recall": 1.0,
       "Recall_CI95": [
-        0.895,
-        0.9965
+        0.9287,
+        1.0
       ],
-      "F1": 0.6759,
+      "F1": 0.6897,
       "F1_CI95": [
-        0.5797,
-        0.7582
+        0.5937,
+        0.7712
       ],
-      "FAR": 0.92,
+      "FAR": 0.9,
       "FAR_CI95": [
-        0.8116,
-        0.9685
+        0.7864,
+        0.9565
       ]
     }
   },
@@ -330,37 +313,37 @@
         "FAR": 0.0588
       },
       "gmdcsa24_room4_blind_test_no_bed_roi": {
-        "TP": 7,
+        "TP": 10,
         "TN": 20,
         "FP": 0,
-        "FN": 3,
-        "Accuracy": 0.9,
+        "FN": 0,
+        "Accuracy": 1.0,
         "Precision": 1.0,
-        "Recall": 0.7,
-        "F1": 0.8235,
+        "Recall": 1.0,
+        "F1": 1.0,
         "FAR": 0.0
       },
       "caucafall_zeroshot_no_bed_roi": {
         "N": 100,
-        "TP": 22,
+        "TP": 29,
         "TN": 50,
         "FP": 0,
-        "FN": 28,
-        "Accuracy": 0.72,
+        "FN": 21,
+        "Accuracy": 0.79,
         "Accuracy_CI95": [
-          0.6251,
-          0.7986
+          0.7002,
+          0.8583
         ],
         "Precision": 1.0,
-        "Recall": 0.44,
+        "Recall": 0.58,
         "Recall_CI95": [
-          0.3116,
-          0.5769
+          0.4423,
+          0.7062
         ],
-        "F1": 0.6111,
+        "F1": 0.7342,
         "F1_CI95": [
-          0.459,
-          0.7342
+          0.6027,
+          0.8352
         ],
         "FAR": 0.0,
         "FAR_CI95": [
@@ -371,25 +354,25 @@
     },
     "pooled_metrics": {
       "N": 159,
-      "TP": 41,
+      "TP": 51,
       "TN": 86,
       "FP": 1,
-      "FN": 31,
-      "Accuracy": 0.7987,
+      "FN": 21,
+      "Accuracy": 0.8616,
       "Accuracy_CI95": [
-        0.7297,
-        0.8537
+        0.7994,
+        0.9068
       ],
-      "Precision": 0.9762,
-      "Recall": 0.5694,
+      "Precision": 0.9808,
+      "Recall": 0.7083,
       "Recall_CI95": [
-        0.4544,
-        0.6774
+        0.5949,
+        0.8006
       ],
-      "F1": 0.7193,
+      "F1": 0.8226,
       "F1_CI95": [
-        0.6168,
-        0.8067
+        0.736,
+        0.8905
       ],
       "FAR": 0.0115,
       "FAR_CI95": [

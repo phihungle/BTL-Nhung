@@ -29,6 +29,7 @@ if str(WS_ROOT) not in sys.path:
 from src.config_loader import clone_cfg, load_fall_ai_config
 from src.online_fall_engine import OnlineUnifiedFallEngine
 from src.pose_tracker import PoseTrackerEngine, TrackedPerson
+from src.preprocessing import AdaptiveNightIREnhancer, SkeletonKalmanPreprocessor
 
 CAUCA_KAGGLE_ZIP_URL = "https://www.kaggle.com/api/v1/datasets/download/tuyenldvn/caucafall"
 RAW_DIR = WS_ROOT / "data" / "raw_videos" / "caucafall"
@@ -284,6 +285,8 @@ def _extract_worker(args: Tuple[str, str, str, float]) -> Tuple[str, int, int]:
     tracker = _WORKER_TRACKER
     assert tracker is not None
     tracker.reset()
+    enh = AdaptiveNightIREnhancer()
+    kal = SkeletonKalmanPreprocessor()
     cap = cv2.VideoCapture(vid_path)
     src_fps = float(cap.get(cv2.CAP_PROP_FPS) or 20.0)
     if src_fps <= 1.0 or src_fps > 120.0:
@@ -312,12 +315,15 @@ def _extract_worker(args: Tuple[str, str, str, float]) -> Tuple[str, int, int]:
         fh, fw = frame.shape[:2]
         ts = step_i * dt_eff
         step_i += 1
-        people = tracker.infer_frame(frame, ts)
+        fr_enh, ir_f, bl_f, _, _ = enh.process_periodic(frame, 15)
+        tracker.set_det_conf(enh.adaptive_det_conf(0.25, ir_f, bl_f))
+        people = tracker.infer_frame(fr_enh, ts)
         timestamps.append(ts)
         for p in people:
+            sm_kp = kal.update(p.track_id, p.keypoints_xyc, timestamp_sec=ts)
             track_ids.append(int(p.track_id))
             bboxes.append([float(v) for v in p.bbox_xyxy])
-            keypoints.append(np.asarray(p.keypoints_xyc, dtype=np.float32))
+            keypoints.append(np.asarray(sm_kp, dtype=np.float32))
             confs.append(float(p.det_conf))
         frame_offsets.append(len(track_ids))
     cap.release()
@@ -335,13 +341,15 @@ def _extract_worker(args: Tuple[str, str, str, float]) -> Tuple[str, int, int]:
     return (seq_id, len(timestamps), len(track_ids))
 
 
-def extract_all_onnx12_poses(records: List[Dict[str, object]]) -> None:
+def extract_all_onnx12_poses(records: List[Dict[str, object]], force: bool = False) -> None:
     POSE_DIR.mkdir(parents=True, exist_ok=True)
     tasks = []
     for r in records:
         seq_id = str(r["seq_id"])
         vid_p = str(WS_ROOT / "data" / str(r["video_rel"]))
         out_p = str(POSE_DIR / "{}_onnx12_mt.npz".format(seq_id))
+        if force and Path(out_p).exists():
+            Path(out_p).unlink()
         tasks.append((seq_id, vid_p, out_p, 15.0))
 
     pending = [t for t in tasks if not (Path(t[2]).exists() and Path(t[2]).stat().st_size > 256)]
@@ -372,6 +380,8 @@ def extract_all_onnx12_poses(records: List[Dict[str, object]]) -> None:
         with torch.no_grad():
             for idx, (seq_id, vid_path, out_npz, target_fps) in enumerate(pending, 1):
                 tracker.reset()
+                enh = AdaptiveNightIREnhancer()
+                kal = SkeletonKalmanPreprocessor()
                 cap = cv2.VideoCapture(vid_path)
                 src_fps = float(cap.get(cv2.CAP_PROP_FPS) or 20.0)
                 if src_fps <= 1.0 or src_fps > 120.0:
@@ -380,13 +390,16 @@ def extract_all_onnx12_poses(records: List[Dict[str, object]]) -> None:
                 dt_eff = float(stride) / src_fps
 
                 frames_bgr: List[np.ndarray] = []
+                high_confs: List[float] = []
                 raw_i = 0
                 while True:
                     ok, frame = cap.read()
                     if not ok:
                         break
                     if raw_i % stride == 0:
-                        frames_bgr.append(frame)
+                        fr_enh, ir_f, bl_f, _, _ = enh.process_periodic(frame, 15)
+                        frames_bgr.append(fr_enh)
+                        high_confs.append(enh.adaptive_det_conf(0.25, ir_f, bl_f))
                     raw_i += 1
                 cap.release()
 
@@ -415,13 +428,15 @@ def extract_all_onnx12_poses(records: List[Dict[str, object]]) -> None:
                     raw_np = out_b.detach().cpu().numpy()
                     for bi, (sc, pl, pt, ow, oh) in enumerate(metas):
                         ts = (b0 + bi) * dt_eff
+                        hc = high_confs[b0 + bi]
                         dets = decode_yolov8_pose_tensor(raw_np[bi : bi + 1], 0.14, 0.45, sc, pl, pt, ow, oh)
-                        people = tracker._fallback.update(dets, ts, high_conf_thresh=0.16)
+                        people = tracker._fallback.update(dets, ts, high_conf_thresh=hc)
                         timestamps.append(ts)
                         for p in people:
+                            sm_kp = kal.update(p.track_id, p.keypoints_xyc, timestamp_sec=ts)
                             track_ids.append(int(p.track_id))
                             bboxes.append([float(v) for v in p.bbox_xyxy])
-                            keypoints.append(np.asarray(p.keypoints_xyc, dtype=np.float32))
+                            keypoints.append(np.asarray(sm_kp, dtype=np.float32))
                             confs.append(float(p.det_conf))
                         frame_offsets.append(len(track_ids))
 
@@ -727,8 +742,9 @@ def evaluate_zeroshot(records: List[Dict[str, object]]) -> Dict[str, object]:
 
 
 def main() -> int:
+    force_refresh = ("--refresh-poses" in sys.argv)
     records = download_caucafall_videos()
-    extract_all_onnx12_poses(records)
+    extract_all_onnx12_poses(records, force=force_refresh)
     res = evaluate_zeroshot(records)
     print("\n=== CAUCAFall ZERO-SHOT BENCHMARK (N=100, NO BED ROI, STRICT ONNX-12) ===")
     print("Clip durations:", res["clip_duration_stats_sec"])

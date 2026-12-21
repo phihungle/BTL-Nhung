@@ -18,6 +18,7 @@ ai_model_workspace/
 │   ├── verify_and_freeze_dataset.py               # Kiểm tra 219 video + 219 file pose ONNX-12 + SHA-256 chống rò rỉ Train/Val/Test
 │   ├── build_spec_acceptance_suite.py             # Tạo bộ 10 clip 16:9 kiểm thử FR-01/FR-02/FR-03 (PERSON_UP + 2 người) từ Subject 4
 │   ├── evaluate_caucafall_zeroshot.py             # Tải và chấm chéo Zero-Shot 100 video CAUCAFall (10 người mới, góc áp trần ~50°)
+│   ├── prepare_le2i_training_data.py              # Tải 32 video đa phòng Le2i/ImViA (6 phòng) bổ sung riêng cho tập Train 1D-TCN
 │   └── record_and_eval_custom_room.py             # Quay nhanh video thử nghiệm từ EZVIZ/Webcam và tự tính Precision/Recall/F1/FAR
 ├── data/
 │   ├── README_DATA.md                             # Mô tả 319 video (70 URFD + 149 GMDCSA-24 + 100 CAUCAFall) và 10 clip test 04_SPEC
@@ -32,6 +33,7 @@ ai_model_workspace/
 │       ├── urfd_real_splits.json                  # Chia cố định 70 video URFD: 27 Train / 14 Val / 29 Test
 │       ├── gmdcsa24_full_splits.json              # Chia theo Subject/Phòng (S1+S2 Train: 78 | S3 Val: 40 | S4 Test: 31)
 │       ├── gmdcsa24_external_test.json            # Tập đối chiếu 32 video GMDCSA-24 (>= 3s, 7 clip tắt đèn)
+│       ├── le2i_train_splits.json                 # Tập 32 video đa phòng Le2i/ImViA (20 ngã + 12 ADL, chỉ dùng cho Train 1D-TCN)
 │       └── caucafall_zeroshot_splits.json         # Danh sách 100 video CAUCAFall kiểm định chéo Zero-Shot (0 trùng SHA-256)
 ├── models/
 │   ├── weights/
@@ -39,7 +41,7 @@ ai_model_workspace/
 │   │   └── yolov8n-pose-gen3-ft.onnx              # Trọng số ONNX IR=7, Opset=12 (384×640, 13.38 MB) cho TensorRT 8.2.1 trên Jetson Nano
 │   └── checkpoints/
 │       ├── causal_fall_tcn_gen5.npz               # Trọng số 1D-TCN đã gộp BatchNorm chạy thuần NumPy (37.6 KB, không cần PyTorch)
-│       └── causal_fall_tcn_gen3.pt                # Checkpoint PyTorch gốc tương ứng (sai số tối đa 4.1e-8 so với bản NumPy)
+│       └── causal_fall_tcn_gen3.pt                # Checkpoint PyTorch gốc tương ứng (sai số tối đa 1.34e-7 so với bản NumPy)
 ├── reproduce_baseline/
 │   ├── repos/                                     # Mã nguồn clone của G02 (AwaisShah75) và G03 (Varuni08)
 │   ├── run_all_reproductions.py                   # Chạy baseline G01, G02, G03 và đo FPS CPU/GPU
