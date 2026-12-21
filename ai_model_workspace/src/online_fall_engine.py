@@ -88,6 +88,18 @@ class OnlineUnifiedFallEngine(object):
             is_camera_panning=is_camera_panning,
             tcn_soft_veto_probs=recent_probs if self.tcn is not None else None,
         )
+        if self.tcn is not None and self.fsm.last_handovers:
+            by_tid = {int(p.track_id): p for p in tracked_people}
+            for old_tid, new_tid in self.fsm.last_handovers:
+                self.tcn.handover_track(old_tid, new_tid)
+                if new_tid in by_tid:
+                    pn = by_tid[new_tid]
+                    self.tcn.step_person_o1(
+                        pn.track_id, now_sec, pn.bbox_xyxy, pn.keypoints_xyc, pn.det_conf,
+                        dx_bg=dx_bg, dy_bg=dy_bg, is_pan=is_camera_panning,
+                    )
+                    track_probs[new_tid] = self.tcn.get_display_prob(new_tid)
+                    recent_probs[new_tid] = self.tcn.get_recent_max_prob(new_tid)
 
         # Bước 3: Tầng đồng xác nhận 1D-TCN khi nạn nhân đã nằm sàn ĐỦ 100% thời gian đồng hồ thực T_LIE
         # (vừa cứu các ca cựa nhẹ trong LYING_VERIFY, vừa cứu ca ngã lao dọc trục camera mà luật hình học 2D bị phối cảnh che lấp!)
@@ -108,8 +120,11 @@ class OnlineUnifiedFallEngine(object):
 
             mem = self.fsm._tracks.get(tid)
             is_plank_or_upright_sit = False
+            active_pushup = pk.vy <= -0.18
             if mem is not None:
-                if mem.plank_prop_accum >= 0.90:
+                if (now_sec - getattr(mem, "recent_pushup_sec", -999.0)) <= 1.60:
+                    active_pushup = True
+                if active_pushup or mem.plank_prop_accum >= 0.85 or (mem.upright_samples == 0 and len(mem.upright_time_hist) == 0):
                     is_plank_or_upright_sit = True
                 if mem.sitting_pause_accum >= 0.80 and pk.aspect_ratio < 1.35:
                     is_plank_or_upright_sit = True
@@ -120,7 +135,7 @@ class OnlineUnifiedFallEngine(object):
                 and (not is_camera_panning)
                 and (not is_plank_or_upright_sit)
                 and pk.state != PostureState.FALLEN_CONFIRMED
-                and pk.upper_drop_ratio >= 0.35
+                and (pk.upper_drop_ratio >= 0.24 or (pk.height_ratio <= 0.62 and pk.torso_angle >= 60.0 and pk.aspect_ratio >= 1.26))
                 and pk.motion_energy <= 0.045
                 and (
                     (p_now >= max(0.62, base_th + 0.12))
@@ -131,12 +146,15 @@ class OnlineUnifiedFallEngine(object):
                 self._tcn_still_accum[tid] = self._tcn_still_accum.get(tid, 0.0) + dt_t
             elif pk.state == PostureState.FALLEN_CONFIRMED or (pk.aspect_ratio < 0.90 and pk.torso_angle < 35.0 and pk.upper_drop_ratio < 0.25):
                 self._tcn_still_accum[tid] = 0.0
+            elif active_pushup:
+                self._tcn_still_accum[tid] = max(0.0, self._tcn_still_accum.get(tid, 0.0) - 2.2 * dt_t)
             else:
                 self._tcn_still_accum[tid] = max(0.0, self._tcn_still_accum.get(tid, 0.0) - 0.5 * dt_t)
 
             verify_ok = (
                 pk.state == PostureState.LYING_VERIFY
                 and (not pk.bottom_clipped)
+                and (not is_plank_or_upright_sit)
                 and wall_lying_sec >= (req_t_lie - 1e-6)
                 and pk.lying_elapsed_sec >= (0.82 * req_t_lie)
                 and p_recent >= max(0.78, base_th + 0.20)

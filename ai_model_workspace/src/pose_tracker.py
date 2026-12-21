@@ -273,14 +273,53 @@ class IoUTrackerFallback(object):
             out.append(TrackedPerson(tid, bbox, kps, conf, timestamp_sec))
 
         # Stage 2: Low-confidence detections rescue active tracks (ByteTrack core insight!)
-        m2, _, _ = self._greedy_associate(low_dets, rem_tids, pred_boxes, max(0.22, self._iou_thresh))
+        m2, _, rem_tids2 = self._greedy_associate(low_dets, rem_tids, pred_boxes, max(0.22, self._iou_thresh))
         for d_idx, tid in m2:
             bbox, kps, conf = low_dets[d_idx]
             self._tracks[tid].update(bbox, timestamp_sec)
             out.append(TrackedPerson(tid, bbox, kps, conf, timestamp_sec))
 
-        # Spawn new tracks only from unmatched high-confidence detections
+        # Stage 3: Liên kết chuyển pha Đứng <-> Nằm (Aspect-Flip Continuity):
+        # Khi người thật đổ ngã nhanh từ khung dọc sang khung ngang (hoặc đứng bật dậy), IoU tụt xuống 0.06..0.24
+        # dù tâm cơ thể vẫn ở ngay vị trí cũ; giữ nguyên Track ID giúp bảo toàn chuỗi 75 frame cho 1D-TCN & FSM.
+        still_unmatched_high = []  # type: List[int]
+        avail_flip_tids = [
+            t for t in rem_tids2
+            if (timestamp_sec - self._tracks[t].last_ts) <= 0.45 and self._tracks[t].hits >= 2
+        ]
+        used_flip_tids = set()
         for d_idx in un_d_high:
+            bbox, kps, conf = high_dets[d_idx]
+            dcx = 0.5 * (bbox[0] + bbox[2])
+            dcy = 0.5 * (bbox[1] + bbox[3])
+            dw = max(4.0, bbox[2] - bbox[0])
+            dh = max(4.0, bbox[3] - bbox[1])
+            d_ar = dw / dh
+            best_tid = None
+            best_dist = 1e9
+            for tid in avail_flip_tids:
+                if tid in used_flip_tids:
+                    continue
+                st_t = self._tracks[tid]
+                t_ar = st_t.w / max(st_t.h, 4.0)
+                c_dist = float(np.hypot(dcx - st_t.cx, dcy - st_t.cy))
+                max_span = 0.68 * max(st_t.w, st_t.h, dw, dh)
+                area_rat = (dw * dh) / max(16.0, st_t.w * st_t.h)
+                iou_flip = box_iou(bbox, pred_boxes[tid])
+                aspect_flipped = (t_ar < 0.98 and d_ar >= 1.12) or (t_ar >= 1.12 and d_ar < 0.98)
+                if c_dist <= max_span and 0.28 <= area_rat <= 3.40 and (iou_flip >= 0.06 or aspect_flipped):
+                    if c_dist < best_dist:
+                        best_dist = c_dist
+                        best_tid = tid
+            if best_tid is not None:
+                used_flip_tids.add(best_tid)
+                self._tracks[best_tid].update(bbox, timestamp_sec)
+                out.append(TrackedPerson(best_tid, bbox, kps, conf, timestamp_sec))
+            else:
+                still_unmatched_high.append(d_idx)
+
+        # Spawn new tracks only from unmatched high-confidence detections
+        for d_idx in still_unmatched_high:
             bbox, kps, conf = high_dets[d_idx]
             tid = self._next_id
             self._next_id += 1

@@ -6,6 +6,7 @@ Mạng tích chập chuỗi thời gian nhân quả 1D-TCN (CausalFallTCN) và b
 """
 
 from collections import deque
+import copy
 import math
 from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional, Sequence, Tuple, Union
@@ -591,6 +592,20 @@ class OnlineCausalTCNPredictor(object):
         self._ema_probs.clear()
         self._last_step.clear()
         self._step_clock = 0
+
+    def handover_track(self, old_tid: int, new_tid: int) -> None:
+        """Kế thừa bộ đệm 75 frame và chuẩn chiều cao đứng khi ByteTrack/FSM bàn giao Track ID."""
+        o_id, n_id = int(old_tid), int(new_tid)
+        if o_id == n_id or o_id not in self._states:
+            return
+        self._states[n_id] = copy.deepcopy(self._states[o_id])
+        if o_id in self._buffers:
+            self._buffers[n_id] = deque(self._buffers[o_id], maxlen=SEQ_WIN_FRAMES)
+        if o_id in self._recent_probs:
+            self._recent_probs[n_id] = deque(self._recent_probs[o_id], maxlen=56)
+        if o_id in self._ema_probs:
+            self._ema_probs[n_id] = float(self._ema_probs[o_id])
+        self._last_step[n_id] = self._step_clock
 
     def prune_stale_tracks(self, active_ids: Sequence[int] = ()) -> None:
         keep = set(int(x) for x in active_ids)

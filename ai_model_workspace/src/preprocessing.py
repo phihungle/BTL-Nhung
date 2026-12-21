@@ -25,20 +25,29 @@ class AdaptiveNightIREnhancer(object):
         self._blur_thresh = blur_laplacian_thresh
         self._periodic_idx = 0
         self._cached_state = None  # type: Optional[Tuple[bool, bool, float, float]]
+        # Bảng tra LUT 256 mức nâng sáng vùng tối/ngược sáng (0.1 ms, không làm cháy vùng cửa sổ sáng)
+        xs = np.arange(256, dtype=np.float32) / 255.0
+        lifted = np.power(np.maximum(xs, 1e-6), 0.72) * 255.0
+        blend = np.clip((145.0 - np.arange(256, dtype=np.float32)) / 95.0, 0.0, 1.0)
+        lut_vals = np.clip(blend * lifted + (1.0 - blend) * np.arange(256, dtype=np.float32), 0.0, 255.0)
+        self._shadow_lut = lut_vals.astype(np.uint8)
 
     def process(self, frame_bgr: np.ndarray) -> Tuple[np.ndarray, bool, bool, float, float]:
-        """Đo nhanh độ sáng/độ nét 64×36 (thuần stateless) trả về (frame_bgr, is_ir_or_dark, is_blurry, mean_luma, lap_var)."""
+        """Đo nhanh độ sáng/độ nét 64×36 và nâng sáng nhẹ vùng tối/ngược sáng qua LUT."""
         thumb = cv2.resize(frame_bgr, (64, 36), interpolation=cv2.INTER_AREA)
         thumb_gray = cv2.cvtColor(thumb, cv2.COLOR_BGR2GRAY)
         mean_luma = float(np.mean(thumb_gray))
         p10, p90 = np.percentile(thumb_gray, [10, 90])
         contrast_span = float(p90 - p10)
+        lower_p25 = float(np.percentile(thumb_gray[18:, :], 25))
         sat_span = float(np.mean(np.max(thumb, axis=2) - np.min(thumb, axis=2)))
         lap_var = float(cv2.Laplacian(thumb_gray, cv2.CV_32F).var())
 
-        is_ir_or_dark = (mean_luma < self._low_luma) or (sat_span < 10.0 and contrast_span < self._low_contrast)
+        backlit_shadow = (contrast_span >= 135.0) and (lower_p25 < 48.0)
+        is_ir_or_dark = (mean_luma < self._low_luma) or (sat_span < 10.0 and contrast_span < self._low_contrast) or backlit_shadow
         is_blurry = lap_var < self._blur_thresh
-        return frame_bgr, bool(is_ir_or_dark), bool(is_blurry), mean_luma, lap_var
+        out_bgr = cv2.LUT(frame_bgr, self._shadow_lut) if is_ir_or_dark else frame_bgr
+        return out_bgr, bool(is_ir_or_dark), bool(is_blurry), mean_luma, lap_var
 
     def process_periodic(
         self, frame_bgr: np.ndarray, period_frames: int = 15
@@ -50,7 +59,8 @@ class AdaptiveNightIREnhancer(object):
             self._cached_state = (ir_f, bl_f, luma, lvar)
         self._periodic_idx += 1
         ir_f, bl_f, luma, lvar = self._cached_state
-        return frame_bgr, ir_f, bl_f, luma, lvar
+        out_bgr = cv2.LUT(frame_bgr, self._shadow_lut) if ir_f else frame_bgr
+        return out_bgr, ir_f, bl_f, luma, lvar
 
     def adaptive_det_conf(self, base_conf: float, is_ir_or_dark: bool, is_blurry: bool) -> float:
         """Tự động hạ ngưỡng bắt người hợp lý khi phòng tắt đèn (IR) hoặc nhòe chuyển động."""

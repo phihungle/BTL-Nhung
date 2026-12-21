@@ -210,6 +210,10 @@ def is_plank_arm_propped(
     if sh_xy is None:
         return False
     h_ref = max(float(h_upright_ref), 120.0)
+    hip_xy = weighted_joint_center(keypoints_xyc, HIP_INDICES, conf_min)
+    if hip_xy is not None and (float(hip_xy[1]) - float(sh_xy[1])) > 0.24 * h_ref:
+        # Thân người nằm ngửa/chéo hướng chân về phía camera (hông thấp hơn vai > 24% chiều cao đứng) không phải tư thế plank ngang
+        return False
     w_box = max(1.0, float(bbox_xyxy[2] - bbox_xyxy[0]))
     h_box = max(1.0, float(bbox_xyxy[3] - bbox_xyxy[1]))
     body_len = max(w_box, h_box, 40.0)
@@ -218,9 +222,13 @@ def is_plank_arm_propped(
         return False
     for idx in (COCO_L_WRIST, COCO_R_WRIST):
         if float(keypoints_xyc[idx, 2]) >= conf_min:
-            dy_ref = (float(keypoints_xyc[idx, 1]) - float(sh_xy[1])) / h_ref
+            wri_y = float(keypoints_xyc[idx, 1])
+            dy_ref = (wri_y - float(sh_xy[1])) / h_ref
             dx_body = abs(float(keypoints_xyc[idx, 0]) - float(sh_xy[0])) / body_len
-            if dy_ref >= 0.22 and dx_body <= 0.38:
+            # Trong động tác chống đẩy/plank thật, bàn tay chống thẳng dưới vai chạm sàn đáy hộp bao và thấp hơn mặt phẳng hông
+            near_floor_bottom = (float(bbox_xyxy[3]) - wri_y) <= (0.16 * h_ref)
+            below_hip_plane = True if hip_xy is None else ((wri_y - float(hip_xy[1])) >= (0.06 * h_ref))
+            if dy_ref >= 0.22 and dx_body <= 0.28 and near_floor_bottom and below_hip_plane:
                 return True
     return False
 
