@@ -1,31 +1,32 @@
 {
   "val": {
-    "threshold": 0.5,
-    "window_F1": 0.8494,
-    "window_Precision": 0.9194,
-    "window_Recall": 0.7893,
-    "TP": 251,
-    "TN": 991,
-    "FP": 22,
-    "FN": 67,
-    "ADL_prob_median": 0.022,
-    "ADL_prob_p90": 0.088,
-    "Fall_prob_median": 0.9496,
-    "Fall_prob_p25": 0.7098
+    "threshold": 0.7,
+    "window_F1": 0.8384,
+    "window_Precision": 0.9022,
+    "window_Recall": 0.783,
+    "TP": 249,
+    "TN": 986,
+    "FP": 27,
+    "FN": 69,
+    "ADL_prob_median": 0.0257,
+    "ADL_prob_p90": 0.1853,
+    "Fall_prob_median": 0.9547,
+    "Fall_prob_p25": 0.8202
   },
   "blind_test": {
-    "threshold": 0.5,
-    "window_F1": 0.7467,
-    "window_Precision": 0.733,
-    "window_Recall": 0.7609,
-    "TP": 140,
-    "TN": 1166,
-    "FP": 51,
-    "FN": 44,
-    "ADL_prob_median": 0.0163,
-    "ADL_prob_p90": 0.1342,
-    "Fall_prob_median": 0.8687,
-    "Fall_prob_p25": 0.5531
+    "threshold": 0.7,
+    "window_F1": 0.7688,
+    "window_Precision": 0.715,
+    "window_Recall": 0.8315,
+    "TP": 153,
+    "TN": 1156,
+    "FP": 61,
+    "FN": 31,
+    "ADL_prob_median": 0.0468,
+    "ADL_prob_p90": 0.29,
+    "Fall_prob_median": 0.943,
+    "Fall_prob_p25": 0.8416
   },
-  "npz_kb": 37.59
+  "npz_kb": 37.6,
+  "le2i_train_clips": 32
 }

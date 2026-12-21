@@ -35,6 +35,7 @@ from src.temporal_seq_net import (
     OnlineCausalTCNPredictor,
     SEQ_WIN_FRAMES,
     export_tcn_pt_to_npz,
+    generate_3d_multiview_pretrain_corpus,
     sequence_to_causal_channels,
 )
 
@@ -426,7 +427,16 @@ def _load_urfd_fall_starts() -> Dict[str, float]:
     return out
 
 
-def _augment_seq(ts, bbs, kps, cfs, mode: str, width: float, rng: np.random.Generator):
+def _augment_seq(
+    ts: np.ndarray,
+    bbs: np.ndarray,
+    kps: np.ndarray,
+    cfs: np.ndarray,
+    mode: str,
+    width: float,
+    rng: np.random.Generator,
+    fall_start_sec: float = 0.0,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     ts_o, bbs_o, kps_o, cf_o = ts.copy(), bbs.copy(), kps.copy(), cfs.copy()
     if mode == "mirror":
         valid = cf_o > 0.05
@@ -443,6 +453,31 @@ def _augment_seq(ts, bbs, kps, cfs, mode: str, width: float, rng: np.random.Gene
         kps_o[:, :, :2] = np.where(kp_m[:, :, None], kps_o[:, :, :2] + noise, 0.0)
         bbs_o[:, :4] += rng.normal(0.0, 2.2, size=bbs_o.shape).astype(np.float32)
         cf_o[rng.random(len(cf_o)) < 0.06] = 0.05
+    elif mode == "id_break":
+        # Mô phỏng ByteTrack sinh mã đối tượng mới ngay giữa quá trình ngã hoặc ngã từ ghế:
+        # cắt chuỗi bắt đầu quanh max(0, fall_frame_idx - 3) (khoảng ~0.2s sau khi chớm ngã, không còn lịch sử đứng thẳng đầu clip).
+        fall_frame_idx = int(np.searchsorted(ts_o, fall_start_sec + 0.35))
+        cut_idx = max(0, fall_frame_idx - 3)
+        if len(ts_o) > 12:
+            cut_idx = min(cut_idx, len(ts_o) - 12)
+        else:
+            cut_idx = 0
+        ts_o = ts_o[cut_idx:].copy()
+        bbs_o = bbs_o[cut_idx:].copy()
+        kps_o = kps_o[cut_idx:].copy()
+        cf_o = cf_o[cut_idx:].copy()
+
+        # Biến thiên nhẹ tỷ lệ kích thước ngã từ ghế quanh tâm khung hình (không dịch cao độ y để giữ ranh giới mặt giường và mặt sàn)
+        cx0, cy0 = 0.5 * width, 180.0
+        sc_f = float(rng.uniform(0.86, 1.12))
+        valid = cf_o > 0.05
+        bbs_o[valid, 0] = cx0 + (bbs_o[valid, 0] - cx0) * sc_f
+        bbs_o[valid, 2] = cx0 + (bbs_o[valid, 2] - cx0) * sc_f
+        bbs_o[valid, 1] = cy0 + (bbs_o[valid, 1] - cy0) * sc_f
+        bbs_o[valid, 3] = cy0 + (bbs_o[valid, 3] - cy0) * sc_f
+        kp_m = kps_o[:, :, 2] > 0.05
+        kps_o[:, :, 0] = np.where(kp_m, cx0 + (kps_o[:, :, 0] - cx0) * sc_f, 0.0)
+        kps_o[:, :, 1] = np.where(kp_m, cy0 + (kps_o[:, :, 1] - cy0) * sc_f, 0.0)
     return ts_o, bbs_o, kps_o, cf_o
 
 
@@ -456,10 +491,10 @@ def _build_temporal_labeled_windows(
 ) -> Tuple[List[np.ndarray], List[float], List[float]]:
     """
     Gắn nhãn chuẩn vật lý cho từng cửa sổ trượt nhân quả 75 frame (5.0s @ 15 Hz):
-    - ADL: mọi cửa sổ = 0.0 (tăng trọng số 1.6x cho Hard Negatives: ngồi sàn, cúi, chống đẩy, nằm giường).
-    - Fall: cửa sổ kết thúc TRƯỚC (t_fall_start + 0.25s) = 0.0 (vì lúc đó người đang đi/đứng/ăn bình thường!);
-      chỉ cửa sổ kết thúc SAU (t_fall_start + 0.65s) mới = 1.0!
-      (Nếu clip URFD ngắn chưa kéo dài tới +0.65s, lấy duy nhất cửa sổ cuối cùng làm 1.0).
+    - ADL: mọi cửa sổ = 0.0 (tăng trọng số 1.7x cho nhóm hành vi dễ nhầm: ngồi ghế, ngồi sàn, cúi nhặt, chống đẩy, nằm giường).
+    - Fall: cửa sổ kết thúc trước (t_fall_start + 0.25s) = 0.0 (vì lúc đó người đang đi/đứng/ngồi bình thường);
+      chỉ cửa sổ kết thúc từ (t_fall_start + 0.65s) trở đi mới = 1.0.
+      (Nếu clip cắt ngắn chưa kéo dài tới +0.65s, lấy cửa sổ cuối cùng làm 1.0).
     """
     n = len(seq_ch)
     if n < 5:
@@ -469,8 +504,11 @@ def _build_temporal_labeled_windows(
     if not end_indices or end_indices[-1] != n - 1:
         end_indices.append(n - 1)
 
-    is_hard_neg = any(k in scenario for k in ("floor", "pushup", "bend", "couch", "bed", "exercise", "crouch"))
-    neg_w = 1.6 if is_hard_neg else 1.0
+    is_hard_neg = any(
+        k in scenario
+        for k in ("sit_down", "floor", "pushup", "bend", "pickup", "couch", "bed", "sleep", "exercise", "crouch")
+    )
+    neg_w = 1.7 if is_hard_neg else 1.0
 
     X_out, y_out, w_out = [], [], []
     added_pos = False
@@ -512,7 +550,12 @@ def _build_temporal_labeled_windows(
     return X_out, y_out, w_out
 
 
-def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
+def retrain_calibrated_tcn(
+    gmd_splits: Dict,
+    save_npz_override: Optional[Path] = None,
+    save_pt_override: Optional[Path] = None,
+    include_le2i: bool = True,
+) -> Dict:
     torch.manual_seed(42)
     np.random.seed(42)
     rng = np.random.default_rng(42)
@@ -522,28 +565,48 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     urfd_starts = _load_urfd_fall_starts()
     urfd_mt_dir = WS_ROOT / "data" / "pose_sequences" / "urfd_onnx12_multitrack"
     gmd_onnx_dir = WS_ROOT / "data" / "pose_sequences" / "gmdcsa24_onnx12_multitrack"
+    le2i_manifest_p = WS_ROOT / "data" / "splits" / "le2i_train_splits.json"
+    le2i_onnx_dir = WS_ROOT / "data" / "pose_sequences" / "le2i_onnx12_multitrack"
+    le2i_used_stats = {"count": 0}
+
+    def _append_clip_variants(
+        ts: np.ndarray,
+        bbs: np.ndarray,
+        kps: np.ndarray,
+        cfs: np.ndarray,
+        gt: bool,
+        f_start: float,
+        sc: str,
+        augment: bool,
+        X_all: List[np.ndarray],
+        y_all: List[float],
+        w_all: List[float],
+    ) -> None:
+        variants = [("orig", (ts, bbs, kps, cfs))]
+        if augment:
+            variants.append(("mirror", _augment_seq(ts, bbs, kps, cfs, "mirror", 640.0, rng, fall_start_sec=f_start)))
+            variants.append(("jitter", _augment_seq(ts, bbs, kps, cfs, "jitter", 640.0, rng, fall_start_sec=f_start)))
+            if gt:
+                variants.append(("id_break", _augment_seq(ts, bbs, kps, cfs, "id_break", 640.0, rng, fall_start_sec=f_start)))
+        for _, (tv, bv, kv, cv) in variants:
+            ch = sequence_to_causal_channels(tv, bv, kv, cv)
+            xw, yw, ww = _build_temporal_labeled_windows(tv, ch, gt, f_start, sc, step=3 if augment else 4)
+            X_all.extend(xw)
+            y_all.extend(yw)
+            w_all.extend(ww)
 
     def _collect_split(split_name: str, augment: bool):
         X_all, y_all, w_all = [], [], []
-        # 1. URFD (train / val / test)
+        # 1. Tập URFD (train / val / test độc lập)
         for it in urfd_splits[split_name]:
             sid = it["seq_id"]
             gt = bool(it["label"] == 1)
             sc = str(it.get("scenario", ""))
             f_start = urfd_starts.get(sid, 0.5) if gt else 0.0
             ts, bbs, kps, cfs = _load_primary_track_from_mt(urfd_mt_dir / "{}_mt_onnx12.npz".format(sid))
-            variants = [("orig", (ts, bbs, kps, cfs))]
-            if augment:
-                variants.append(("mirror", _augment_seq(ts, bbs, kps, cfs, "mirror", 640.0, rng)))
-                variants.append(("jitter", _augment_seq(ts, bbs, kps, cfs, "jitter", 640.0, rng)))
-            for _, (tv, bv, kv, cv) in variants:
-                ch = sequence_to_causal_channels(tv, bv, kv, cv)
-                xw, yw, ww = _build_temporal_labeled_windows(tv, ch, gt, f_start, sc, step=3 if augment else 4)
-                X_all.extend(xw)
-                y_all.extend(yw)
-                w_all.extend(ww)
+            _append_clip_variants(ts, bbs, kps, cfs, gt, f_start, sc, augment, X_all, y_all, w_all)
 
-        # 2. GMDCSA-24 (train=S1+S2, val=S3, test=S4 — 100% uniform Edge ONNX Opset-12 Multi-Track!)
+        # 2. Tập GMDCSA-24 (train=S1+S2, val=S3, test=S4 trích xuất đồng nhất bằng ONNX Opset-12)
         for it in gmd_splits[split_name]:
             sid = it["seq_id"]
             gt = bool(it["label"] == 1)
@@ -551,16 +614,27 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
             f_start = float(it.get("fall_start_sec", 1.0)) if gt else 0.0
             npz_p = gmd_onnx_dir / "{}_onnx12_mt.npz".format(sid)
             ts, bbs, kps, cfs = _load_primary_track_from_mt(npz_p)
-            variants = [("orig", (ts, bbs, kps, cfs))]
-            if augment:
-                variants.append(("mirror", _augment_seq(ts, bbs, kps, cfs, "mirror", 640.0, rng)))
-                variants.append(("jitter", _augment_seq(ts, bbs, kps, cfs, "jitter", 640.0, rng)))
-            for _, (tv, bv, kv, cv) in variants:
-                ch = sequence_to_causal_channels(tv, bv, kv, cv)
-                xw, yw, ww = _build_temporal_labeled_windows(tv, ch, gt, f_start, sc, step=3 if augment else 4)
-                X_all.extend(xw)
-                y_all.extend(yw)
-                w_all.extend(ww)
+            _append_clip_variants(ts, bbs, kps, cfs, gt, f_start, sc, augment, X_all, y_all, w_all)
+
+        # 3. Tích hợp tự động tập đa phòng Le2i / ImViA CHỈ vào nhánh train (giữ nguyên 100% tập Val và Blind Test độc lập)
+        if split_name == "train" and include_le2i and le2i_manifest_p.exists():
+            le2i_payload = json.loads(le2i_manifest_p.read_text(encoding="utf-8"))
+            loaded_le2i = 0
+            for it in le2i_payload.get("train", []):
+                sid = it["seq_id"]
+                npz_p = le2i_onnx_dir / "{}_onnx12_mt.npz".format(sid)
+                if not (npz_p.exists() and npz_p.stat().st_size > 1000):
+                    continue
+                ts, bbs, kps, cfs = _load_primary_track_from_mt(npz_p)
+                if len(ts) < 5:
+                    continue
+                gt = bool(it["label"] == 1)
+                sc = str(it.get("scenario", ""))
+                f_start = float(it.get("fall_start_sec", 1.0)) if gt else 0.0
+                _append_clip_variants(ts, bbs, kps, cfs, gt, f_start, sc, augment, X_all, y_all, w_all)
+                loaded_le2i += 1
+            le2i_used_stats["count"] = loaded_le2i
+            print("[Le2i] Integrated {} multi-room ONNX-12 training clips into train split.".format(loaded_le2i))
 
         return (
             np.stack(X_all, axis=0).astype(np.float32),
@@ -573,14 +647,14 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     X_te, y_te, _ = _collect_split("test", augment=False)
 
     print(
-        "Window corpus (Zero Leakage): Train={} (pos={}, neg={}) | Val={} (pos={}, neg={}) | BlindTest={} (pos={}, neg={})".format(
-            len(y_tr), int(np.sum(y_tr == 1)), int(np.sum(y_tr == 0)),
+        "Window corpus (Zero Leakage): Train={} (pos={}, neg={}, le2i_clips={}) | Val={} (pos={}, neg={}) | BlindTest={} (pos={}, neg={})".format(
+            len(y_tr), int(np.sum(y_tr == 1)), int(np.sum(y_tr == 0)), le2i_used_stats["count"],
             len(y_va), int(np.sum(y_va == 1)), int(np.sum(y_va == 0)),
             len(y_te), int(np.sum(y_te == 1)), int(np.sum(y_te == 0)),
         )
     )
 
-    # Strict Featurization Ordering: fit scaler ONLY on real Train windows!
+    # Khớp bộ chuẩn hóa đặc trưng CHỈ trên cửa sổ video thực của tập Train để loại bỏ rò rỉ dữ liệu
     mean_tr = np.mean(X_tr, axis=(0, 2), keepdims=True).astype(np.float32)
     std_raw = np.std(X_tr, axis=(0, 2), keepdims=True).astype(np.float32)
     std_tr = np.where(std_raw > 1e-5, std_raw, 1.0).astype(np.float32)
@@ -590,16 +664,41 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     wtr_t = torch.from_numpy(w_tr).to(device)
     Xva_t = torch.from_numpy((X_va - mean_tr) / std_tr).to(device)
 
-    # Balanced class weight (moderate so probabilities stay well-calibrated, not pushed to 0.99 on negatives!)
-    n_neg = float(np.sum(y_tr == 0))
-    n_pos = max(1.0, float(np.sum(y_tr == 1)))
-    pos_weight_val = min(2.2, max(1.0, 0.75 * (n_neg / n_pos)))
-    ytr_smooth = ytr_t * 0.96 + 0.02  # mild label smoothing for clean calibration
-
     net = CausalFallTCN(in_ch=NUM_CHANNELS, hidden=32).to(device)
-    opt = torch.optim.AdamW(net.parameters(), lr=2.0e-3, weight_decay=8e-3)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=36, eta_min=1e-4)
     bce_none = nn.BCEWithLogitsLoss(reduction="none")
+
+    # Bước 1: Tiền huấn luyện khởi động 8 epoch trên kho mô phỏng hình học 3D đa góc nhìn (360 độ, góc chúc 12..48 độ, ngã ghế, khuất bàn)
+    X_pre, y_pre = generate_3d_multiview_pretrain_corpus(n_samples=2400, seed=42)
+    Xpre_t = torch.from_numpy((X_pre - mean_tr) / std_tr).to(device)
+    ypre_t = torch.from_numpy(y_pre).to(device)
+    ypre_smooth = ypre_t * 0.96 + 0.02
+    opt_pre = torch.optim.AdamW(net.parameters(), lr=2.5e-3, weight_decay=5e-3)
+
+    for _ in range(8):
+        net.train()
+        perm_pre = torch.randperm(len(Xpre_t), device=device)
+        for i in range(0, len(Xpre_t), 64):
+            idx_p = perm_pre[i : i + 64]
+            opt_pre.zero_grad()
+            logits_p = net(Xpre_t[idx_p])
+            loss_p = torch.mean(bce_none(logits_p, ypre_smooth[idx_p]))
+            loss_p.backward()
+            torch.nn.utils.clip_grad_norm_(net.parameters(), 2.0)
+            opt_pre.step()
+
+    # Đặt lại thống kê trượt của BatchNorm để 36 epoch tinh chỉnh hội tụ đúng phân phối cảm biến video thực
+    for mod in net.modules():
+        if isinstance(mod, nn.BatchNorm1d):
+            mod.reset_running_stats()
+
+    # Bước 2: Tinh chỉnh 36 epoch trên tập video thực với tỷ lệ tổng trọng số lớp bất biến (giữ xác suất trung vị ADL ổn định dưới 0.03)
+    neg_w_sum = float(np.sum(w_tr[y_tr == 0]))
+    n_pos = max(1.0, float(np.sum(y_tr == 1)))
+    pos_weight_val = min(1.55, max(1.0, 0.40 * (neg_w_sum / n_pos)))
+    ytr_smooth = ytr_t * 0.97 + 0.01
+
+    opt = torch.optim.AdamW(net.parameters(), lr=1.8e-3, weight_decay=8e-3)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=36, eta_min=1e-4)
 
     best_score = -1.0
     best_state = None
@@ -624,12 +723,11 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
         with torch.no_grad():
             p_va = torch.sigmoid(net(Xva_t)).cpu().numpy()
 
-        # Evaluate calibration & F1 on Val (Unseen Room 3 + URFD Val)
+        # Đánh giá độ hiệu chuẩn và F1 trên tập Val độc lập (URFD Val + Phòng 3 GMDCSA-24)
         neg_p = p_va[y_va == 0]
-        pos_p = p_va[y_va == 1]
         best_ep_f1 = 0.0
         best_ep_th = 0.50
-        for th in np.linspace(0.35, 0.75, 17):
+        for th in np.linspace(0.50, 0.70, 11):
             pred = (p_va >= th).astype(np.int32)
             tp = int(np.sum((y_va == 1) & (pred == 1)))
             fp = int(np.sum((y_va == 0) & (pred == 1)))
@@ -641,10 +739,10 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
                 best_ep_f1 = f1
                 best_ep_th = float(th)
 
-        # Penalize high false probabilities on ADL negatives (ensures clean HUD calibration!)
+        # Phạt các mô hình đẩy xác suất báo giả trên nhóm hành vi sinh hoạt thường ngày lên cao
         adl_p90 = float(np.percentile(neg_p, 90)) if len(neg_p) else 0.0
         adl_med = float(np.median(neg_p)) if len(neg_p) else 0.0
-        comp_score = best_ep_f1 - 0.15 * adl_p90 - 0.10 * adl_med
+        comp_score = best_ep_f1 - 0.18 * adl_p90 - 0.10 * adl_med
         if comp_score > best_score:
             best_score = comp_score
             best_th = best_ep_th
@@ -653,8 +751,10 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     net.load_state_dict(best_state)
     net.eval()
 
-    save_pt = WS_ROOT / "models" / "checkpoints" / "causal_fall_tcn_gen3.pt"
-    save_npz = WS_ROOT / "models" / "checkpoints" / "causal_fall_tcn_gen5.npz"
+    save_pt = Path(save_pt_override) if save_pt_override is not None else (WS_ROOT / "models" / "checkpoints" / "causal_fall_tcn_gen3.pt")
+    save_npz = Path(save_npz_override) if save_npz_override is not None else (WS_ROOT / "models" / "checkpoints" / "causal_fall_tcn_gen5.npz")
+    save_pt.parent.mkdir(parents=True, exist_ok=True)
+    save_npz.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
         {
             "state_dict": best_state,
@@ -666,7 +766,7 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     )
     export_tcn_pt_to_npz(save_pt, save_npz)
 
-    # Verify exact Pure-NumPy inference on Val & Blind Test!
+    # Kiểm chứng khớp số học bộ suy luận thuần NumPy trên tập Val và Blind Test
     pred_np = OnlineCausalTCNPredictor(save_npz)
 
     def _eval_win_set(X_w, y_w, tag):
@@ -698,7 +798,12 @@ def retrain_calibrated_tcn(gmd_splits: Dict) -> Dict:
     print("\n=== RETRAINED CAUSAL 1D-TCN (PURE-NUMPY {:.1f} KB) WINDOW METRICS ===".format(save_npz.stat().st_size / 1024.0))
     val_m = _eval_win_set(X_va, y_va, "Val (URFD Val + Room 3)")
     test_m = _eval_win_set(X_te, y_te, "Blind Test (URFD Test + Unseen Room 4 ONNX-12)")
-    return {"val": val_m, "blind_test": test_m, "npz_kb": round(save_npz.stat().st_size / 1024.0, 2)}
+    return {
+        "val": val_m,
+        "blind_test": test_m,
+        "npz_kb": round(save_npz.stat().st_size / 1024.0, 2),
+        "le2i_train_clips": int(le2i_used_stats["count"]),
+    }
 
 
 def main() -> int:
