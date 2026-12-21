@@ -55,7 +55,8 @@ def record_custom_clips(source: str, out_dir: Path, clip_sec: float = 15.0) -> i
 
     pacer = FramePacer(15.0)
     win = "EZVIZ Custom Recorder (f=Fall | u=Fall+Up | a=ADL | q=Quit)"
-    cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+    cv2.namedWindow(win, cv2.WINDOW_NORMAL | getattr(cv2, "WINDOW_KEEPRATIO", 0))
+    cv2.resizeWindow(win, 1280, 720)
 
     rec_writer = None  # type: Optional[cv2.VideoWriter]
     rec_frames_left = 0

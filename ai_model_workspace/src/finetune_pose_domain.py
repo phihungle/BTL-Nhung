@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 Fine-tune nhẹ mô hình YOLOv8n-pose trên tập Train/Val URFD kết hợp tăng cường ảnh tối IR
-và mờ chuyển động (đóng băng 10 tầng đầu), xuất ra models/weights/yolov8n-pose-gen3-ft.pt.
+và mờ chuyển động (khóa đầu hồi quy khớp Pose Head để không quên tư thế giơ tay trên COCO),
+xuất ra models/weights/yolov8n-pose-gen3-ft.pt.
 """
 
 from __future__ import annotations
@@ -121,15 +122,26 @@ def finetune_pose_backbone_for_ir_and_blur(force: bool = False) -> Path:
     yaml_path.write_text(yaml.safe_dump(yaml_cfg, sort_keys=False), encoding="utf-8")
 
     student = YOLO(str(base_weights))
+
+    def _freeze_pose_kpt_head(trainer) -> None:
+        # Khóa nhánh dự đoán tọa độ khớp cv4 ở tầng Pose cuối để giữ nguyên khả năng bắt tư thế tay giơ cao của COCO
+        mdl = getattr(trainer, "model", None)
+        if mdl is None:
+            return
+        for name, param in mdl.named_parameters():
+            if ".22.cv4." in name or name.startswith("model.22.cv4."):
+                param.requires_grad = False
+
+    student.add_callback("on_train_start", _freeze_pose_kpt_head)
     run_dir = WS_ROOT / "models" / "checkpoints" / "pose_ft_runs"
     student.train(
         data=str(yaml_path),
-        epochs=6,
+        epochs=2,
         imgsz=640,
         batch=16,
-        freeze=10,  # Đóng băng 10 tầng trích đặc trưng sớm để bảo toàn tri thức COCO, chỉ tinh chỉnh Neck + Head!
-        lr0=0.0015,
-        lrf=0.1,
+        freeze=10,
+        lr0=0.0002,
+        lrf=0.2,
         mosaic=0.0,
         device=device,
         project=str(run_dir),

@@ -31,7 +31,11 @@ from src.spi_packet import MISO_FLAG_ACK_RECEIVED
 from src.video_ingest import FramePacer, LowLatencyVideoStream, build_ezviz_rtsp_url
 
 SKELETON_EDGES = [
+    # Vùng đầu - mặt (0: Mũi, 1-2: Mắt trái/phải, 3-4: Tai trái/phải) nối xuống 2 vai (5-6)
+    (0, 1), (0, 2), (1, 2), (1, 3), (2, 4), (3, 5), (4, 6),
+    # Vùng vai & 2 cánh tay (5-6: Vai, 7-8: Khuỷu tay, 9-10: Cổ tay)
     (5, 6), (5, 7), (7, 9), (6, 8), (8, 10),
+    # Vùng thân & 2 chân (11-12: Hông, 13-14: Đầu gối, 15-16: Cổ chân)
     (5, 11), (6, 12), (11, 12), (11, 13), (13, 15), (12, 14), (14, 16),
 ]
 
@@ -102,7 +106,9 @@ def interactive_pick_bed_roi(
         if event == cv2.EVENT_LBUTTONDOWN:
             pts_px.append((int(np.clip(x, 0, w_img - 1)), int(np.clip(y, 0, h_img - 1))))
 
-    cv2.namedWindow(win_name, cv2.WINDOW_NORMAL)
+    win_flags = cv2.WINDOW_NORMAL | getattr(cv2, "WINDOW_KEEPRATIO", 0)
+    cv2.namedWindow(win_name, win_flags)
+    cv2.resizeWindow(win_name, max(960, w_img * 2), max(540, h_img * 2))
     cv2.setMouseCallback(win_name, _on_mouse)
 
     result = None  # type: Optional[Tuple[Tuple[Tuple[float, float], ...], ...]]
@@ -189,10 +195,23 @@ def draw_hud(
     for p in tracked:
         pk = decision.persons.get(p.track_id)
         st = pk.state if pk else PostureState.STANDING_OR_SITTING
+        bw_p = float(p.bbox_xyxy[2] - p.bbox_xyxy[0])
+        bh_p = float(p.bbox_xyxy[3] - p.bbox_xyxy[1])
+        n_kp35 = int(np.sum(p.keypoints_xyc[:, 2] >= 0.35))
+        if p.track_id not in decision.active_fallen_ids:
+            if n_kp35 < 4:
+                continue
+            if st == PostureState.STANDING_OR_SITTING and bw_p < 38.0 and bh_p < 85.0 and p.det_conf < 0.50:
+                continue
+        is_boot_verifying = (pk is not None and st == PostureState.STANDING_OR_SITTING and pk.lying_elapsed_sec >= 0.60)
         color = (
-            (0, 210, 80)
-            if st == PostureState.STANDING_OR_SITTING
-            else ((0, 180, 255) if st in (PostureState.FALL_IMPACT, PostureState.LYING_VERIFY) else (0, 30, 255))
+            (0, 180, 255)
+            if is_boot_verifying
+            else (
+                (0, 210, 80)
+                if st == PostureState.STANDING_OR_SITTING
+                else ((0, 180, 255) if st in (PostureState.FALL_IMPACT, PostureState.LYING_VERIFY) else (0, 30, 255))
+            )
         )
         x1, y1, x2, y2 = [int(v) for v in p.bbox_xyxy]
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
@@ -200,12 +219,23 @@ def draw_hud(
             if p.keypoints_xyc[i, 2] >= 0.30 and p.keypoints_xyc[j, 2] >= 0.30:
                 pt1 = (int(p.keypoints_xyc[i, 0]), int(p.keypoints_xyc[i, 1]))
                 pt2 = (int(p.keypoints_xyc[j, 0]), int(p.keypoints_xyc[j, 1]))
-                cv2.line(canvas, pt1, pt2, (255, 220, 0), 2)
+                edge_col = (255, 190, 60) if (i < 5 or j < 5) else (255, 220, 0)
+                cv2.line(canvas, pt1, pt2, edge_col, 2)
+        n_vis_kp = 0
+        for k_idx in range(min(17, int(p.keypoints_xyc.shape[0]))):
+            if p.keypoints_xyc[k_idx, 2] >= 0.30:
+                n_vis_kp += 1
+                kx, ky = int(p.keypoints_xyc[k_idx, 0]), int(p.keypoints_xyc[k_idx, 1])
+                kp_col = (0, 180, 255) if k_idx < 5 else ((0, 255, 255) if k_idx < 11 else (80, 255, 120))
+                cv2.circle(canvas, (kx, ky), 4, (20, 20, 20), -1)
+                cv2.circle(canvas, (kx, ky), 3, kp_col, -1)
         if pk is not None:
             p_str = " p={:.2f}".format(track_probs[p.track_id]) if (track_probs and p.track_id in track_probs) else ""
-            extra = " lie={:.1f}/{:.1f}s".format(pk.lying_elapsed_sec, t_lie_target) if pk.lying_elapsed_sec > 0.0 else ""
-            lbl = "ID:{} {} | ang={:.0f} vy={:.2f}{}{}".format(
-                p.track_id, st.value, pk.torso_angle, pk.vy, p_str, extra
+            lie_goal = (2.0 * t_lie_target) if is_boot_verifying else t_lie_target
+            extra = " lie={:.1f}/{:.1f}s".format(pk.lying_elapsed_sec, lie_goal) if pk.lying_elapsed_sec > 0.0 else ""
+            st_disp = "LYING_VERIFY" if is_boot_verifying else st.value
+            lbl = "ID:{} {} | kp={}/17 ang={:.0f} vy={:.2f}{}{}".format(
+                p.track_id, st_disp, n_vis_kp, pk.torso_angle, pk.vy, p_str, extra
             )
             cv2.putText(canvas, lbl, (x1, max(44, y1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.43, color, 2)
 
@@ -310,7 +340,9 @@ def run_video_pipeline(
     frame_idx = 0
     demo_win = "Fall Detection Demo (Jetson Nano + STM32F103)"
     if show_window:
-        cv2.namedWindow(demo_win, cv2.WINDOW_NORMAL)
+        win_flags = cv2.WINDOW_NORMAL | getattr(cv2, "WINDOW_KEEPRATIO", 0)
+        cv2.namedWindow(demo_win, win_flags)
+        cv2.resizeWindow(demo_win, 1280, 720)
 
     fps_ema = 0.0
     t_prev_wall = time.monotonic()

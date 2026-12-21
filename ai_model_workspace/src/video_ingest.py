@@ -174,6 +174,15 @@ class LowLatencyVideoStream(object):
                 return cap
             return None
 
+        if isinstance(self._source, int) and os.name == "nt" and hasattr(cv2, "CAP_DSHOW"):
+            cap_ds = cv2.VideoCapture(self._source, cv2.CAP_DSHOW)
+            if cap_ds is not None and cap_ds.isOpened():
+                cap_ds.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                cap_ds.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+                cap_ds.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+                self._backend_name = "WINDOWS_DSHOW_CAM"
+                return cap_ds
+
         cap = cv2.VideoCapture(self._source)
         if cap is not None and cap.isOpened():
             cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)

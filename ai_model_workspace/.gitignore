@@ -30,6 +30,7 @@ models/checkpoints/pose_ft_runs/
 
 data/splits/*.csv
 
-# Deployment tarballs
+# Deployment tarballs & local live demo recordings
 dist/
 *.tar.gz
+outputs/
