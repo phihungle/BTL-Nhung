@@ -1,0 +1,56 @@
+{
+  "pipeline_generation": "Jetson Edge Pipeline (NVDEC + TRT/ONNX + FSM + NumPy 1D-TCN + SPI1)",
+  "pose_backend": "tensorrt_fp16",
+  "video_backend": "FFMPEG_LOW_DELAY",
+  "camera_profile": "EZVIZ C6N Pro 2K 3MP (CS-C6N-R105-1L3WF)",
+  "t_lie_sec": 2.1,
+  "source": "rtsp://admin:BWKUYM@10.42.0.51:554/Streaming/Channels/102",
+  "total_frames": 281,
+  "events": [
+    {
+      "frame": 38,
+      "time_sec": 15.681,
+      "cmd": "FALL_CONFIRMED",
+      "spi_mosi_hex": [
+        "0xa5",
+        "0x10",
+        "0x1",
+        "0x1",
+        "0x1",
+        "0x5a"
+      ],
+      "stm32_state": 0,
+      "stm32_flags": "0x1"
+    },
+    {
+      "frame": 103,
+      "time_sec": 22.997,
+      "cmd": "PERSON_UP",
+      "spi_mosi_hex": [
+        "0xa5",
+        "0x11",
+        "0x0",
+        "0x2",
+        "0x76",
+        "0x5a"
+      ],
+      "stm32_state": 1,
+      "stm32_flags": "0x1"
+    },
+    {
+      "frame": 166,
+      "time_sec": 29.893,
+      "cmd": "FALL_CONFIRMED",
+      "spi_mosi_hex": [
+        "0xa5",
+        "0x10",
+        "0x1",
+        "0x3",
+        "0xf",
+        "0x5a"
+      ],
+      "stm32_state": 0,
+      "stm32_flags": "0x1"
+    }
+  ]
+}
