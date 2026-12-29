@@ -173,11 +173,11 @@ class _PendingEvent(object):
         #   True  -> khung tiếp theo sẽ gửi Heartbeat để đọc ACK ("check")
 
 
-# PHẦN 4: LỚP CHÍNH SpiLink (QUẢN LÝ TOÀN BỘ GIAO TIẾP SPI)
+# PHẦN 4: LỚP CHÍNH QUẢN LÝ TOÀN BỘ GIAO TIẾP SPI
 
 class SpiLink(object):
     def __init__(
-        self, spi=None, bus=0, dev=0, speed_hz=SPI_SPEED_HZ, frame_hz=FRAME_HZ
+        self, spi=None, bus=0, dev=0, speed_hz=SPI_SPEED_HZ, frame_hz=FRAME_HZ  # chọn bus spi và chip select đầu tiên
     ):
         # Nếu người gọi không truyền sẵn đối tượng spi giả lập (để test), tự mở phần cứng thật
         if spi is None:
@@ -197,30 +197,40 @@ class SpiLink(object):
         # Bộ đếm thống kê để debug / theo dõi hiệu năng
         self.stats = {"frames": 0, "miso_bad": 0, "event_retx": 0, "events_acked": 0}
 
-    # ---------- NHÓM HÀM API (CHƯƠNG TRÌNH AI SẼ GỌI) ----------
+# ---------- NHÓM HÀM API (CHƯƠNG TRÌNH AI SẼ GỌI) ----------
+
     def set_presence(self, value):
         """AI gọi hàm này để báo tình hình người trong khung hình (0, 1 hoặc 2)."""
-        with (
-            self._lock
-        ):  # Khóa lại để tránh xung đột khi luồng SPI đang đọc biến này
+        # Dùng 'with self._lock:' để khóa biến dùng chung tránh th luồng SPI đang đọc biến self._presence đúng lúc luồng AI đang sửa.
+        with self._lock:
             self._presence = value
 
     def send_event(self, cmd, arg=0):
         """
-        AI gọi hàm này để gửi sự kiện quan trọng.
-        Trả về một đối tượng threading.Event (done): AI có thể gọi done.is_set()
-        hoặc done.wait() để biết STM32 đã xác nhận hay chưa.
+        AI gọi hàm này để gửi sự kiện quan trọng (FALL_CONFIRMED, PERSON_UP, SELFTEST).
+        Trả về đối tượng threading.Event (done) để AI tự kiểm tra xem STM32 đã nhận (ACK) chưa.
         """
+        # 1. Kiểm tra an toàn: chỉ cho phép gửi các mã lệnh nằm trong tập sự kiện EVENT_CMDS. Nếu AI truyền nhầm mã lệnh (VD: truyền nhầm Heartbeat), báo lỗi ngay.
         if cmd not in EVENT_CMDS:
             raise ValueError("cmd khong phai su kien: 0x%02X" % cmd)
+
+        # 2. Tạo một flag done (mặc định False).Khi luồng SPI nhận được ACK_SEQ khớp từ STM32, nó sẽ gọi done.set() để bật cờ này lên.
         done = threading.Event()
+
+        # 3. Khóa hàng đợi, xếp sự kiện vào cuối hàng đợi _queue.
+        #    Luồng SPI 15 Hz sẽ lần lượt lấy từng sự kiện từ đầu hàng đợi ra để gửi.
         with self._lock:
-            self._queue.append((cmd, arg, done))  # Đưa sự kiện vào cuối hàng đợi
+            self._queue.append((cmd, arg, done))
+
+        # 4. Trả flag done về cho AI
         return done
 
     def status(self):
-        """Trả về bản sao (dict) của khung MISO hợp lệ gần nhất, hoặc None nếu chưa có."""
+        """Trả về bản sao của khung MISO hợp lệ gần nhất, hoặc None nếu chưa có."""
         with self._lock:
+            # Dùng dict(self._status) để tạo ra một BẢN SAO mới thay vì đưa trực tiếp biến gốc.
+            # Lý do: nếu trả biến gốc, luồng SPI có thể ghi đè dữ liệu mới lên trong lúc AI đang đọc.
+            # Nếu self._status đang rỗng/None (chưa nhận được gói tin nào), trả về None.
             return dict(self._status) if self._status else None
 
     def sync_seq(self, frames=3):
@@ -228,124 +238,172 @@ class SpiLink(object):
         Đồng bộ số thứ tự SEQ với STM32 khi Jetson mới khởi động lại.
         Lý do: Nếu Jetson reset về SEQ=0 trong khi STM32 đang nhớ SEQ=5, các tin mới
         (1, 2, 3, 4, 5) có thể bị STM32 hiểu nhầm là tin cũ và bỏ qua.
-        Hàm này gửi vài khung Heartbeat để đọc ACK_SEQ hiện tại từ STM32 rồi đếm tiếp từ đó.
         """
-        ack = None
+        ack = None  # Lưu giá trị ack_seq đọc được từ STM32
+
+        # Gửi thử liên tiếp `frames` khung (mặc định 3 khung) Heartbeat để chắc chắn bắt được ít nhất 1 khung trả về không bị nhiễu.
         for _ in range(frames):
+            # Gửi 1 khung Heartbeat 6 byte và phân tích gói MISO nhận về
             st = self._xfer_parse(
                 build_mosi(CMD_HEARTBEAT, PRESENCE_NONE, self._seq)
             )
+            # Nếu gói trả về hợp lệ (không lỗi CRC/SOF/EOF), lưu lại ack_seq mới nhất
             if st is not None:
                 ack = st["ack_seq"]
+            # Nghỉ đúng 1 chu kỳ (1/15 s ≈ 66,7 ms) trước khi gửi khung tiếp theo
             time.sleep(self._period)
+
+        # Nếu đọc được ack_seq hợp lệ từ STM32, cập nhật bộ đếm SEQ của Jetson theo đúng số đó.
         if ack is not None:
-            self._seq = ack  # Cập nhật bộ đếm SEQ của Jetson theo STM32
+            self._seq = ack
         return ack
 
     def start(self):
         """Bật luồng chạy ngầm (gửi nhận SPI 15 Hz)."""
+        # 1. Xóa cờ dừng 
         self._stop.clear()
+
+        # 2. Tạo một luồng mới chạy hàm self._run, đặt tên là "spi_link" 
         self._thread = threading.Thread(target=self._run, name="spi_link")
-        self._thread.daemon = True  # Tự động tắt luồng này khi chương trình chính thoát
+
+        # 3. Đặt daemon = True (thuộc tính có sẵn trong thread): nếu chương trình chính (AI) bị tắt, luồng SPI này cũng tự động tắt theo, không bị treo chạy ngầm trong hệ thống.
+        self._thread.daemon = True
+
+        # 4. Bắt đầu cho luồng SPI chạy song song với chương trình AI
         self._thread.start()
 
     def stop(self):
         """Ra lệnh dừng luồng chạy ngầm và chờ tối đa 2 giây cho luồng kết thúc hẳn."""
+        # 1. Bật cờ self._stop lên True để vòng lặp while trong hàm _run biết và tự thoát ra
         self._stop.set()
+
+        # 2. gọi .join(2.0) để chờ tối đa 2 giây cho luồng dọn dẹp xong hẳn
         if self._thread is not None:
             self._thread.join(2.0)
 
     def close(self):
         """Dừng luồng và đóng cổng /dev/spidev."""
+        # Dừng luồng SPI trước để không còn lệnh nào gửi vào cổng phần cứng nữa
         self.stop()
+        # đóng file thiết bị /dev/spidev0.0 để giải phóng tài nguyên cho Linux
         self._spi.close()
 
-    # ---------- VÒNG LẶP NỀN 15 HZ ----------
+# ---------- VÒNG LẶP BASE 15 HZ ----------
+
     def _run(self):
-        """Vòng lặp chạy liên tục trong luồng nền để giữ nhịp 15 lần/giây ổn định."""
-        next_t = time.monotonic()  # Lấy mốc thời gian đơn điệu (không bị ảnh hưởng khi đổi giờ hệ thống)
+        """Vòng lặp chạy liên tục trong luồng base để giữ 15 lần/giây ổn định."""
+        # Lấy mốc thời gian để hệ thống ko lệnh nếu đổi giờ
+        next_t = time.monotonic()
+
+        # Lặp liên tục cho tới khi hàm stop() bật cờ self._stop lên True.
         while not self._stop.is_set():
-            self.step()  # Thực hiện 1 chu kỳ gửi - nhận
-            next_t += self._period  # Cộng thêm 66,7 ms để tính mốc thời gian chạy lần kế tiếp
+            self.step()  # Thực hiện trọn vẹn 1 chu kỳ gửi - nhận (1 khung 6 byte)
+
+            # Tính mốc thời gian lý tưởng cho lần gửi kế tiếp (cộng đúng 1/15 s ≈ 0.0667 s).
+            next_t += self._period
+
+            # Tính xem còn phải ngủ bao lâu nữa thì tới mốc next_t.
             delay = next_t - time.monotonic()
+
             if delay > 0:
-                time.sleep(delay)  # Nếu làm xong sớm -> ngủ phần thời gian còn lại
+                # Làm xong sớm hơn 66,7 ms -> sleep nốt phần thời gian còn lại.
+                time.sleep(delay)
             elif delay < -self._period:
-                # Nếu vì lý do gì đó bị trễ quá 1 chu kỳ -> reset lại mốc thời gian,
-                # tránh tình trạng gửi dồn dập nhiều khung liên tiếp để "bù giờ"
+                # Nếu vì hệ thống lag/bận mà bị trễ hẳn hơn 1 chu kỳ (> 66,7 ms):
+                # Reset lại mốc thời gian về hiện tại
                 next_t = time.monotonic()
 
     def step(self):
         """
-        Thực hiện trọn vẹn 1 khung truyền (tách riêng hàm này để dễ chạy unit test mà không cần thread):
-        1. Chọn khung cần gửi -> 2. Gửi/nhận qua SPI & giải mã -> 3. Cập nhật trạng thái ACK/retry.
+        Thực hiện trọn vẹn 1 khung truyền.
         """
+        # Bước 1: Chọn loại khung ("hb", "event", "check") và đóng gói 6 byte MOSI
         kind, frame = self._select_frame()
+        # Bước 2: Gửi 6 byte MOSI, nhận 6 byte MISO, kiểm tra CRC và giải mã
         st = self._xfer_parse(frame)
+        # Bước 3: Dựa vào loại khung vừa gửi và phản hồi nhận về để cập nhật trạng thái ACK/retry
         self._after_frame(kind, st)
 
     def _select_frame(self):
         """Quyết định loại khung gửi đi ở nhịp hiện tại: 'hb', 'event' hay 'check'."""
         with self._lock:
-            # Nếu không có sự kiện nào đang xử lý dở VÀ hàng đợi có sự kiện mới -> lấy ra
+            # Nếu hiện tại KHÔNG có sự kiện nào đang xử lý dở (self._current is None)
+            # VÀ trong hàng đợi đang có sự kiện mới chờ gửi (self._queue không rỗng):
             if self._current is None and self._queue:
-                cmd, arg, done = self._queue.popleft()
-                self._seq = (
-                    self._seq + 1
-                ) & 0xFF  # Tăng SEQ lên 1 (nếu quá 255 tự quay về 0)
+                cmd, arg, done = self._queue.popleft()  # Lấy sự kiện đầu hàng đợi (FIFO)
+                self._seq = (self._seq + 1) & 0xFF      # Tăng SEQ lên 1 (quá 255 tự quay vòng về 0)
+                # Gói thông tin sự kiện vào đối tượng theo dõi _PendingEvent
                 self._current = _PendingEvent(cmd, arg, self._seq, done)
+
+            # Copy ra biến cục bộ rồi nhả khóa ngay để luồng AI không phải chờ lúc gọi SPI phần cứng
             cur = self._current
             presence = self._presence
             seq = self._seq
 
+        # Trường hợp 1: Không có sự kiện nào cần gửi -> gửi Heartbeat báo trạng thái người bình thường
         if cur is None:
-            # Không có sự kiện -> gửi Heartbeat bình thường
             return "hb", build_mosi(CMD_HEARTBEAT, presence, seq)
+
+        # Trường hợp 2: Nhịp trước vừa gửi sự kiện xong, đang chờ đọc ACK.
+        # Do SPI song công cần xung nhịp từ Master thì Slave mới đẩy dữ liệu ra được,
+        # nên Jetson gửi 1 khung Heartbeat làm "mồi" xung nhịp để đọc gói MISO chứa ACK_SEQ từ STM32.
         if cur.awaiting_check:
-            # Nhịp k vừa gửi sự kiện -> nhịp k+1 gửi Heartbeat làm "mồi" xung nhịp để đọc ACK
             return "check", build_mosi(CMD_HEARTBEAT, presence, seq)
-        # Có sự kiện và chưa chờ check -> gửi sự kiện đi
+
+        # Trường hợp 3: Đang có sự kiện và chưa chờ check -> gửi sự kiện đi
         return "event", build_mosi(cur.cmd, cur.arg, cur.seq)
 
     def _xfer_parse(self, frame):
         """Đẩy 6 byte MOSI ra dây SPI, đồng thời nhận về 6 byte MISO và giải mã."""
-        rx = self._spi.xfer2(
-            list(frame)
-        )  # Giao dịch song công 6 byte (giữ chân CS ở mức thấp suốt 6 byte)
+        # list(frame) chuyển bytes sang dạng list số nguyên mà thư viện spidev yêu cầu.
+        rx = self._spi.xfer2(list(frame))
+
+        # Cộng dồn tổng số khung đã truyền để thống kê/debug
         self.stats["frames"] += 1
+
+        # Kiểm tra khung 6 byte nhận về: đúng SOF, EOF và khớp mã CRC-8 hay không
         st = parse_miso(rx)
         if st is None:
-            self.stats["miso_bad"] += 1  # Khung nhận về sai SOF/EOF hoặc lỗi CRC
+            # Khung bị nhiễu/lỗi -> tăng bộ đếm lỗi, không ghi đè lên trạng thái cũ
+            self.stats["miso_bad"] += 1
         else:
+            # Khung hợp lệ -> khóa và cập nhật trạng thái mới nhất để AI đọc qua link.status()
             with self._lock:
-                self._status = st  # Cập nhật trạng thái mới nhất cho AI đọc
+                self._status = st
         return st
 
     def _after_frame(self, kind, st):
         """Cập nhật trạng thái của sự kiện hiện tại sau khi đã gửi/nhận xong 1 khung."""
         with self._lock:
             cur = self._current
+            # Nếu không có sự kiện nào đang theo dõi (chỉ gửi Heartbeat thường) -> thoát
             if cur is None:
-                return  # Đang ở chế độ Heartbeat bình thường, không cần làm gì thêm
+                return
 
             if kind == "event":
-                # Vừa gửi sự kiện ở nhịp k xong
-                cur.attempts += 1
+                # Nhịp k: vừa gửi xong khung sự kiện
+                cur.attempts += 1  # Tăng số lần đã gửi sự kiện này lên 1
                 if cur.attempts > 1:
-                    self.stats["event_retx"] += 1  # Đếm số lần phải gửi lại (retransmit)
-                cur.awaiting_check = True  # Đánh dấu nhịp k+1 sẽ là nhịp kiểm tra ACK
+                    # Nếu đây không phải lần đầu (attempts >= 2) -> tính là 1 lần gửi lại (retransmit)
+                    self.stats["event_retx"] += 1
+                # Bật cờ awaiting_check để nhịp kế tiếp (k+1) chuyển sang gửi "check" đọc ACK
+                cur.awaiting_check = True
 
             elif kind == "check":
-                # Đang ở nhịp k+1: kiểm tra xem STM32 đã trả về ACK_SEQ khớp với SEQ của sự kiện chưa
+                # Nhịp k+1: kiểm tra xem khung MISO nhận về có hợp lệ (st is not None)
+                # VÀ mã ack_seq STM32 trả về có khớp đúng với seq của sự kiện đang chờ hay không
                 if st is not None and st["ack_seq"] == cur.seq:
-                    cur.done.set()  # Báo cho luồng AI biết "đã gửi thành công"
-                    self._current = (
-                        None  # Giải phóng để nhịp sau lấy sự kiện tiếp theo trong hàng đợi
-                    )
-                    self.stats["events_acked"] += 1
+                    # THÀNH CÔNG:
+                    cur.done.set()              # Bật cờ threading.Event để báo cho luồng AI biết STM32 đã nhận
+                    self._current = None        # Xóa sự kiện hiện tại để nhịp sau rút sự kiện mới trong _queue
+                    self.stats["events_acked"] += 1  # Tăng thống kê số sự kiện đã xác nhận thành công
                 else:
-                    # Chưa nhận được ACK (hoặc khung MISO bị hỏng CRC):
-                    cur.awaiting_check = False  # Quay lại trạng thái để nhịp k+2 gửi lại sự kiện
+                    # THẤT BẠI (chưa thấy ACK hoặc khung MISO bị lỗi CRC):
+                    # Hạ cờ awaiting_check về False để nhịp kế tiếp (k+2) tự động gửi lại sự kiện này
+                    cur.awaiting_check = False
+
+                    # Nếu gửi lại nhiều lần mà vẫn chưa được ACK (đạt bội số của WARN_EVERY_ATTEMPTS),
+                    # in cảnh báo ra màn hình để người vận hành kiểm tra dây/STM32
                     if cur.attempts % WARN_EVERY_ATTEMPTS == 0:
                         print(
                             "[SPI] Canh bao: su kien 0x%02X SEQ=%d chua duoc ACK sau %d lan gui"
